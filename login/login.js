@@ -2,14 +2,10 @@ import { supabase } from "../compartido/supabase.js";
 import { obtenerPerfil, rutaSegunRol, traducirError, RUTAS } from "../compartido/sesion.js";
 
 const CONFIG = {
-  maxAttempts: 5,
-  lockSeconds: 30,
   minPassword: 8,
   redirectDelay: 1800,
   storage: {
     remember: "conectaja_remember_email",
-    lock: "conectaja_lock_until",
-    attempts: "conectaja_attempts",
   },
 };
 
@@ -201,38 +197,6 @@ function shakeCard() {
 }
 
 const loginBtn = $("#login-submit");
-let lockTimer = null;
-
-function checkLock() {
-  const until = store.get(CONFIG.storage.lock, 0);
-  const remaining = Math.ceil((until - Date.now()) / 1000);
-  if (remaining > 0) {
-    loginBtn.disabled = true;
-    $(".btn__label", loginBtn).textContent = `Bloqueado · ${remaining}s`;
-    showAlert("login-alert", "Demasiados intentos fallidos. Espera un momento para volver a intentarlo.");
-    clearTimeout(lockTimer);
-    lockTimer = setTimeout(checkLock, 1000);
-    return true;
-  }
-  if (until) {
-    store.del(CONFIG.storage.lock);
-    store.set(CONFIG.storage.attempts, 0);
-    showAlert("login-alert", "");
-  }
-  loginBtn.disabled = false;
-  $(".btn__label", loginBtn).textContent = "Iniciar sesión";
-  return false;
-}
-function registerFailedAttempt() {
-  const attempts = store.get(CONFIG.storage.attempts, 0) + 1;
-  store.set(CONFIG.storage.attempts, attempts);
-  if (attempts >= CONFIG.maxAttempts) {
-    store.set(CONFIG.storage.lock, Date.now() + CONFIG.lockSeconds * 1000);
-    checkLock();
-    return 0;
-  }
-  return CONFIG.maxAttempts - attempts;
-}
 
 function showSuccess(title, text, redirectTo = null) {
   $("#success-title").textContent = title;
@@ -245,7 +209,6 @@ function showSuccess(title, text, redirectTo = null) {
 
 $("#form-login").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (checkLock()) return;
   showAlert("login-alert", "");
 
   const email = $("#login-email");
@@ -263,12 +226,7 @@ $("#form-login").addEventListener("submit", async (e) => {
 
   if (error) {
     setLoading(loginBtn, false, "Iniciar sesión");
-    const credencialesMalas = error.message.toLowerCase().includes("invalid login credentials");
-    const left = credencialesMalas ? registerFailedAttempt() : 1;
-    if (left > 0) {
-      const extra = credencialesMalas ? ` Te quedan ${left} intento${left === 1 ? "" : "s"}.` : "";
-      showAlert("login-alert", traducirError(error.message) + extra);
-    }
+    showAlert("login-alert", traducirError(error.message));
     shakeCard();
     pass.value = "";
     pass.focus();
@@ -285,7 +243,6 @@ $("#form-login").addEventListener("submit", async (e) => {
     return;
   }
 
-  store.set(CONFIG.storage.attempts, 0);
   if ($("#remember").checked) store.set(CONFIG.storage.remember, email.value.trim());
   else store.del(CONFIG.storage.remember);
 
@@ -437,7 +394,8 @@ $$("[data-social]").forEach((b) =>
 $("#year").textContent = new Date().getFullYear();
 const remembered = store.get(CONFIG.storage.remember);
 if (remembered) { $("#login-email").value = remembered; $("#remember").checked = true; }
-checkLock();
+store.del("conectaja_lock_until");
+store.del("conectaja_attempts");
 
 if (esRecuperacion) {
   const { data: { session } } = await supabase.auth.getSession();
