@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conecta JA · Acceso</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <main class="auth">
+
+    <aside class="brand">
+      <div class="brand__shapes" aria-hidden="true">
+        <span class="shape shape--ring"></span>
+        <span class="shape shape--dot"></span>
+        <span class="shape shape--bar"></span>
+        <span class="shape shape--blob"></span>
+      </div>
+
+      <div class="brand__top">
+        <div class="logo">
+          <span class="logo__mark">
+            <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="#028859" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="16" cy="11" r="4.2"/>
+              <path d="M7.500 25c.6-4.600 4-7.200 8.500-7.200s7.900 2.600 8.500 7.200"/>
+              <path d="M5 13.500a3 3 0 013-3M27 13.500a3 3 0 00-3-3"/>
+            </svg>
+          </span>
+          <span class="logo__text">Conecta JA</span>
+        </div>
+      </div>
+
+      <div class="brand__body">
+        <p class="eyebrow">Comunidad juvenil adventista</p>
+        <h1>Una red para crecer<br>en fe y <em>amistad</em>.</h1>
+        <p class="brand__lead">Conoce a otros jóvenes adventistas del séptimo día, comparte tu camino con Cristo, únete a grupos de tu iglesia y construye relaciones que edifican, en un espacio sano y seguro.</p>
+
+        <ul class="features">
+          <li>
+            <span class="features__icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.5.2 4.5 2.2 4.5 4.8"/></svg>
+            </span>
+            <div><strong>Grupos y ministerios</strong><span>Únete a tu iglesia, club, coro o estudio bíblico.</span></div>
+          </li>
+          <li>
+            <span class="features__icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 01-11.700 7.100L4 20l1-4.100A8 8 0 1120 12z"/><path d="M9 11h6M9 14h4"/></svg>
+            </span>
+            <div><strong>Comparte y conecta</strong><span>Testimonios, versículos, eventos y mensajes con tus amigos.</span></div>
+          </li>
+          <li>
+            <span class="features__icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.500-3.400 8.300-8 9-4.600-.7-8-4.500-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+            </span>
+            <div><strong>Espacio seguro</strong><span>Un ambiente respetuoso, moderado y cuidado.</span></div>
+          </li>
+        </ul>
+      </div>
+
+      <footer class="brand__foot">
+        <div class="stat"><strong>Fe</strong><span>en comunidad</span></div>
+        <div class="stat"><strong>Amistad</strong><span>que edifica</span></div>
+        <div class="stat"><strong>Servicio</strong><span>con propósito</span></div>
+      </footer>
+    </aside>
+
+    <section class="panel">
+      <div class="card">
+
+        <div class="tabs" role="tablist" aria-label="Acceso">
+          <button class="tabs__btn is-active" role="tab" id="tab-login" aria-selected="true" aria-controls="view-login" data-view="login">Iniciar sesión</button>
+          <button class="tabs__btn" role="tab" id="tab-register" aria-selected="false" aria-controls="view-register" data-view="register">Crear cuenta</button>
+          <span class="tabs__indicator" aria-hidden="true"></span>
+        </div>
+
+        <div class="view is-active" id="view-login" role="tabpanel" aria-labelledby="tab-login">
+          <header class="view__head">
+            <h2>Bienvenido de nuevo 👋</h2>
+            <p>Ingresa tus credenciales para acceder a tu cuenta.</p>
+          </header>
+
+          <form id="form-login" novalidate>
+            <div class="field">
+              <label for="login-email">Correo electrónico</label>
+              <div class="control">
+                <svg class="control__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg>
+                <input type="email" id="login-email" name="email" placeholder="tucorreo@ejemplo.com" autocomplete="email" required>
+              </div>
+              <p class="field__error" id="login-email-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="login-password">Contraseña</label>
+              <div class="control">
+                <svg class="control__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor"/></svg>
+                <input type="password" id="login-password" name="password" placeholder="Tu contraseña" autocomplete="current-password" required>
+                <button type="button" class="control__toggle" data-toggle="login-password" aria-label="Mostrar contraseña">
+                  <svg class="eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye__slash" d="M4 4l16 16"/></svg>
+                </button>
+              </div>
+              <p class="field__hint caps-hint" id="login-caps" hidden>⚠ Bloq Mayús está activado</p>
+              <p class="field__error" id="login-password-error" role="alert"></p>
+            </div>
+
+            <div class="row">
+              <label class="check">
+                <input type="checkbox" id="remember">
+                <span class="check__box"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>
+                <span>Recordarme</span>
+              </label>
+              <button type="button" class="link" data-view="forgot">¿Olvidaste tu contraseña?</button>
+            </div>
+
+            <p class="form-alert" id="login-alert" role="alert" hidden></p>
+
+            <button type="submit" class="btn btn--primary" id="login-submit">
+              <span class="btn__label">Iniciar sesión</span>
+              <span class="btn__spinner" aria-hidden="true"></span>
+            </button>
+
+            <div class="divider"><span>o continúa con</span></div>
+
+            <div class="socials">
+              <button type="button" class="btn btn--ghost" data-social="Google">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 01-2 3v2.5h3.2c1.9-1.7 3-4.300 3-7.300z"/><path fill="#34A853" d="M12 22c2.700 0 5-.9 6.600-2.400l-3.200-2.500c-.9.600-2 1-3.400 1-2.600 0-4.800-1.800-5.600-4.100H3.100v2.600A10 10 0 0012 22z"/><path fill="#FBBC05" d="M6.400 14c-.2-.6-.3-1.300-.3-2s.1-1.400.3-2V7.400H3.100a10 10 0 000 9.200L6.400 14z"/><path fill="#EA4335" d="M12 5.900c1.500 0 2.800.5 3.800 1.500l2.900-2.900A10 10 0 003.100 7.400L6.400 10c.8-2.300 3-4.100 5.600-4.100z"/></svg>
+                Google
+              </button>
+              <button type="button" class="btn btn--ghost" data-social="Microsoft">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path fill="#F25022" d="M3 3h8.500v8.500H3z"/><path fill="#7FBA00" d="M12.500 3H21v8.500h-8.500z"/><path fill="#00A4EF" d="M3 12.500h8.500V21H3z"/><path fill="#FFB900" d="M12.500 12.500H21V21h-8.500z"/></svg>
+                Microsoft
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="view" id="view-register" role="tabpanel" aria-labelledby="tab-register" hidden>
+          <header class="view__head">
+            <h2>Crea tu cuenta ✨</h2>
+            <p>Únete a la comunidad en menos de un minuto.</p>
+          </header>
+
+          <form id="form-register" novalidate>
+            <div class="field">
+              <label for="reg-name">Nombre completo</label>
+              <div class="control">
+                <svg class="control__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.200 3.600-7 8-7s8 2.800 8 7"/></svg>
+                <input type="text" id="reg-name" placeholder="Tu nombre" autocomplete="name" required>
+              </div>
+              <p class="field__error" id="reg-name-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="reg-username">Nombre de usuario</label>
+              <div class="control">
+                <svg class="control__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 006 0v-1a10 10 0 10-3.9 7.9"/></svg>
+                <input type="text" id="reg-username" placeholder="tunombre" autocomplete="username" maxlength="20" required>
+              </div>
+              <p class="field__hint">Así te van a encontrar en el buscador.</p>
+              <p class="field__error" id="reg-username-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="reg-email">Correo electrónico</label>
+              <div class="control">
+                <svg class="control__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg>
+                <input type="email" id="reg-email" placeholder="tucorreo@ejemplo.com" autocomplete="email" required>
+              </div>
+              <p class="field__error" id="reg-email-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="reg-password">Contraseña</label>
+              <div class="control">
+                <svg class="control__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor"/></svg>
+                <input type="password" id="reg-password" placeholder="Mínimo 8 caracteres" autocomplete="new-password" required>
+                <button type="button" class="control__toggle" data-toggle="reg-password" aria-label="Mostrar contraseña">
+                  <svg class="eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye__slash" d="M4 4l16 16"/></svg>
+                </button>
+              </div>
+              <div class="strength" id="strength" data-level="0" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <p class="field__hint" id="strength-text">Usa mayúsculas, números y símbolos.</p>
+              <p class="field__error" id="reg-password-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="reg-confirm">Confirmar contraseña</label>
+              <div class="control">
+                <svg class="control__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.500-3.400 8.300-8 9-4.600-.7-8-4.500-8-9V6l8-3z"/></svg>
+                <input type="password" id="reg-confirm" placeholder="Repite tu contraseña" autocomplete="new-password" required>
+              </div>
+              <p class="field__error" id="reg-confirm-error" role="alert"></p>
+            </div>
+
+            <label class="check check--block">
+              <input type="checkbox" id="reg-terms">
+              <span class="check__box"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>
+              <span>Acepto los <a href="#" class="link">términos</a> y la <a href="#" class="link">política de privacidad</a>.</span>
+            </label>
+            <p class="field__error" id="reg-terms-error" role="alert"></p>
+
+            <p class="form-alert" id="register-alert" role="alert" hidden></p>
+
+            <button type="submit" class="btn btn--primary" id="register-submit">
+              <span class="btn__label">Crear cuenta</span>
+              <span class="btn__spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        <div class="view" id="view-forgot" role="tabpanel" hidden>
+          <button type="button" class="back" data-view="login">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+            Volver
+          </button>
+          <header class="view__head">
+            <h2>Recupera tu acceso 🔑</h2>
+            <p>Te enviaremos un enlace para restablecer tu contraseña.</p>
+          </header>
+
+          <form id="form-forgot" novalidate>
+            <div class="field">
+              <label for="forgot-email">Correo electrónico</label>
+              <div class="control">
+                <svg class="control__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.500 7.500l8.500 6 8.500-6"/></svg>
+                <input type="email" id="forgot-email" placeholder="tucorreo@ejemplo.com" autocomplete="email" required>
+              </div>
+              <p class="field__error" id="forgot-email-error" role="alert"></p>
+            </div>
+
+            <p class="form-alert" id="forgot-alert" role="alert" hidden></p>
+
+            <button type="submit" class="btn btn--primary" id="forgot-submit">
+              <span class="btn__label">Enviar enlace</span>
+              <span class="btn__spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        <div class="view" id="view-reset" role="tabpanel" hidden>
+          <header class="view__head">
+            <h2>Nueva contraseña 🔒</h2>
+            <p>Escribe tu nueva contraseña para volver a entrar.</p>
+          </header>
+
+          <form id="form-reset" novalidate>
+            <div class="field">
+              <label for="reset-password">Nueva contraseña</label>
+              <div class="control">
+                <svg class="control__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor"/></svg>
+                <input type="password" id="reset-password" placeholder="Mínimo 8 caracteres" autocomplete="new-password" required>
+                <button type="button" class="control__toggle" data-toggle="reset-password" aria-label="Mostrar contraseña">
+                  <svg class="eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye__slash" d="M4 4l16 16"/></svg>
+                </button>
+              </div>
+              <p class="field__error" id="reset-password-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="reset-confirm">Confirmar contraseña</label>
+              <div class="control">
+                <svg class="control__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.500-3.400 8.300-8 9-4.600-.7-8-4.500-8-9V6l8-3z"/></svg>
+                <input type="password" id="reset-confirm" placeholder="Repite tu contraseña" autocomplete="new-password" required>
+              </div>
+              <p class="field__error" id="reset-confirm-error" role="alert"></p>
+            </div>
+
+            <p class="form-alert" id="reset-alert" role="alert" hidden></p>
+
+            <button type="submit" class="btn btn--primary" id="reset-submit">
+              <span class="btn__label">Guardar contraseña</span>
+              <span class="btn__spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        <div class="view success" id="view-success" hidden>
+          <div class="success__check">
+            <svg viewBox="0 0 52 52" width="64" height="64" fill="none" stroke="#028859" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="23" class="success__circle"/><path d="M15 27l8 8 14-16" class="success__tick"/></svg>
+          </div>
+          <h2 id="success-title">¡Bienvenido!</h2>
+          <p id="success-text">Acceso concedido. Entrando a tu comunidad…</p>
+          <div class="success__bar" id="success-bar"><span></span></div>
+          <button type="button" class="btn btn--ghost" id="success-back" data-view="login" hidden>Ir a iniciar sesión</button>
+        </div>
+
+      </div>
+
+      <p class="legal">© <span id="year"></span> Conecta JA · Todos los derechos reservados</p>
+    </section>
+  </main>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script type="module" src="login.js"></script>
+</body>
+</html>

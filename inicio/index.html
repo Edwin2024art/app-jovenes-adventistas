@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio | Conecta JA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="inicio.css">
+</head>
+<body class="cargando">
+  <header class="barra">
+    <div class="barra-contenido">
+      <div class="marca">
+        <div class="logo">
+          <svg viewBox="0 0 32 32" width="21" height="21" fill="none" stroke="#028859" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="11" r="4.2"/><path d="M7.5 25c.6-4.6 4-7.2 8.5-7.2s7.9 2.6 8.5 7.2"/><path d="M5 13.5a3 3 0 013-3M27 13.5a3 3 0 00-3-3"/></svg>
+        </div>
+        <strong class="ocultar-movil">Conecta JA</strong>
+      </div>
+      <div class="barra-derecha">
+        <button id="btn-salir" class="boton boton-secundario boton-pequeno">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <section class="bienvenida">
+      <div id="mi-avatar" class="avatar avatar-grande"></div>
+      <div>
+        <h1 id="saludo">Hola</h1>
+        <p id="mi-usuario" class="texto-suave"></p>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Buscar jóvenes</h2>
+      <p class="texto-suave">Encuentra a otros miembros por su nombre o usuario y empieza a conversar.</p>
+
+      <div class="caja-busqueda">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="buscador" placeholder="Buscar por nombre o @usuario" autocomplete="off">
+      </div>
+
+      <p id="estado-busqueda" class="estado-busqueda">Escribe al menos 2 letras para buscar.</p>
+      <ul id="resultados" class="lista-usuarios"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="inicio.js"></script>
+</body>
+</html>

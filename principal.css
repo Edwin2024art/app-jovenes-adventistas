@@ -1,0 +1,39 @@
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(155deg, #028859 0%, #016a45 60%, #014d32 100%);
+  color: #fff;
+  font-family: "Sora", system-ui, sans-serif;
+}
+
+.carga {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.logo {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  background: #FFDD21;
+  border-radius: 18px;
+  transform: rotate(-6deg);
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, .4);
+  animation: latido 1.2s ease-in-out infinite;
+}
+
+.carga strong {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+
+@keyframes latido {
+  0%, 100% { transform: rotate(-6deg) scale(1); }
+  50% { transform: rotate(-6deg) scale(1.08); }
+}
