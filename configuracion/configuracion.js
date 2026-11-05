@@ -19,7 +19,7 @@ if (perfil) {
   }
 
   // =====================================================
-  // EDITAR PERFIL
+  // EDITAR PERFIL X
   // =====================================================
   const MAX_FOTO = 2 * 1024 * 1024;
   const TIPOS_FOTO = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
