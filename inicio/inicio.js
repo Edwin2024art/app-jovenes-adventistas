@@ -1,12 +1,23 @@
-import { supabase } from "../compartido/supabase.js";
-import { protegerPagina, cerrarSesion, iniciales, limpiarBusqueda, RUTAS } from "../compartido/sesion.js";
+import { protegerPagina, cerrarSesion, iniciales, limpiarBusqueda } from "../compartido/sesion.js";
+import { RUTAS } from "../compartido/sesion.js";
+import { buscarPerfiles, iniciarActividad, textoActividad } from "../compartido/privacidad.js";
 
 const perfil = await protegerPagina("usuario");
 
 if (perfil) {
+  iniciarActividad();
+
   document.getElementById("saludo").textContent = `Hola, ${perfil.nombre.split(" ")[0]}`;
   document.getElementById("mi-usuario").textContent = "@" + perfil.usuario;
-  document.getElementById("mi-avatar").textContent = iniciales(perfil.nombre);
+  const miAvatar = document.getElementById("mi-avatar");
+  if (perfil.avatar_url) {
+    const img = document.createElement("img");
+    img.src = perfil.avatar_url;
+    img.alt = "";
+    miAvatar.appendChild(img);
+  } else {
+    miAvatar.textContent = iniciales(perfil.nombre);
+  }
   document.getElementById("btn-salir").addEventListener("click", cerrarSesion);
 
   const buscador = document.getElementById("buscador");
@@ -30,15 +41,10 @@ if (perfil) {
 
     estado.textContent = "Buscando...";
 
-    const { data, error } = await supabase
-      .from("perfiles")
-      .select("id, nombre, usuario, avatar_url")
-      .or(`nombre.ilike.%${termino}%,usuario.ilike.%${termino}%`)
-      .neq("id", perfil.id)
-      .order("nombre")
-      .limit(20);
-
-    if (error) {
+    let data;
+    try {
+      data = await buscarPerfiles(termino);
+    } catch {
       estado.textContent = "No se pudo buscar. Intenta de nuevo.";
       return;
     }
@@ -74,6 +80,14 @@ if (perfil) {
     const usuario = document.createElement("span");
     usuario.textContent = "@" + p.usuario;
     info.append(nombre, usuario);
+
+    // Solo llega con valor si el usuario permite mostrar su estado activo
+    const actividad = textoActividad(p.activo_en);
+    if (actividad) {
+      const estadoActivo = document.createElement("span");
+      estadoActivo.textContent = actividad;
+      info.appendChild(estadoActivo);
+    }
 
     const enlace = document.createElement("a");
     enlace.className = "boton boton-pequeno";

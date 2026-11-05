@@ -4,6 +4,7 @@ export const RUTAS = {
   principal: new URL("../", import.meta.url).href,
   login: new URL("../login/", import.meta.url).href,
   inicio: new URL("../inicio/", import.meta.url).href,
+  configuracion: new URL("../configuracion/", import.meta.url).href,
   administrador: new URL("../administrador/", import.meta.url).href,
   chat: new URL("../chat/", import.meta.url).href,
 };

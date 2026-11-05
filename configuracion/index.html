@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuración | Conecta JA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../inicio/inicio.css">
+  <link rel="stylesheet" href="configuracion.css">
+</head>
+<body class="cargando">
+  <header class="barra">
+    <div class="barra-contenido">
+      <div class="marca">
+        <div class="logo">
+          <svg viewBox="0 0 32 32" width="21" height="21" fill="none" stroke="#028859" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="11" r="4.2"/><path d="M7.5 25c.6-4.6 4-7.2 8.5-7.2s7.9 2.6 8.5 7.2"/><path d="M5 13.5a3 3 0 013-3M27 13.5a3 3 0 00-3-3"/></svg>
+        </div>
+        <strong class="ocultar-movil">Conecta JA</strong>
+      </div>
+      <div class="barra-derecha">
+        <a id="volver" href="../inicio/" class="boton boton-secundario boton-pequeno">← Volver</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <h1 class="titulo-pagina">Configuración y privacidad</h1>
+
+    <section class="tarjeta seccion" id="sec-perfil">
+      <h2>Editar perfil</h2>
+      <p class="texto-suave">Así te ven los demás miembros.</p>
+
+      <div class="foto-fila">
+        <div id="foto-preview" class="avatar avatar-grande"></div>
+        <div class="foto-botones">
+          <label class="boton boton-pequeno" for="foto-input">Cambiar foto</label>
+          <input type="file" id="foto-input" accept="image/jpeg,image/png,image/webp" hidden>
+          <button type="button" id="foto-quitar" class="boton boton-secundario boton-pequeno">Quitar foto</button>
+        </div>
+      </div>
+      <p class="ayuda">JPG, PNG o WEBP. Máximo 2 MB.</p>
+
+      <form id="form-perfil" novalidate>
+        <label class="campo" for="perfil-nombre">Nombre</label>
+        <input type="text" id="perfil-nombre" maxlength="60" autocomplete="name">
+
+        <label class="campo" for="perfil-descripcion">Descripción</label>
+        <textarea id="perfil-descripcion" rows="4" maxlength="300" placeholder="Cuéntales algo sobre ti"></textarea>
+        <p class="ayuda contador"><span id="contador">0</span>/300</p>
+
+        <button type="submit" id="perfil-guardar" class="boton">Guardar cambios</button>
+      </form>
+    </section>
+
+    <section class="tarjeta seccion" id="sec-cuenta">
+      <h2>Cuenta</h2>
+      <p class="texto-suave">Datos de acceso de tu cuenta.</p>
+
+      <label class="campo" for="cuenta-correo">Correo electrónico</label>
+      <input type="email" id="cuenta-correo" readonly>
+
+      <label class="campo" for="cuenta-usuario">Usuario</label>
+      <input type="text" id="cuenta-usuario" readonly>
+
+      <h3>Cambiar contraseña</h3>
+      <form id="form-password" novalidate>
+        <label class="campo" for="pass-nueva">Nueva contraseña</label>
+        <input type="password" id="pass-nueva" autocomplete="new-password">
+
+        <label class="campo" for="pass-confirmar">Confirmar contraseña</label>
+        <input type="password" id="pass-confirmar" autocomplete="new-password">
+        <p class="ayuda">Mínimo 8 caracteres, con mayúsculas, minúsculas y un número.</p>
+
+        <button type="submit" id="pass-guardar" class="boton">Cambiar contraseña</button>
+      </form>
+
+      <button type="button" id="btn-salir" class="boton boton-secundario separado">Cerrar sesión</button>
+    </section>
+
+    <section class="tarjeta seccion" id="sec-privacidad">
+      <h2>Privacidad</h2>
+      <p class="texto-suave">Decide qué pueden ver los demás miembros. Los cambios se guardan al instante.</p>
+
+      <ul class="opciones">
+        <li class="opcion">
+          <div>
+            <strong>Perfil público</strong>
+            <span>Si lo desactivas, los demás solo verán tu nombre y tu foto. Se ocultan tu descripción, tu correo y tu estado activo.</span>
+          </div>
+          <label class="interruptor">
+            <input type="checkbox" data-campo="perfil_publico" aria-label="Perfil público">
+            <span class="deslizador"></span>
+          </label>
+        </li>
+        <li class="opcion">
+          <div>
+            <strong>Mostrar foto de perfil</strong>
+            <span>Si lo desactivas, los demás verán tus iniciales en lugar de tu foto.</span>
+          </div>
+          <label class="interruptor">
+            <input type="checkbox" data-campo="mostrar_foto" aria-label="Mostrar foto de perfil">
+            <span class="deslizador"></span>
+          </label>
+        </li>
+        <li class="opcion">
+          <div>
+            <strong>Mostrar correo electrónico</strong>
+            <span>Solo se muestra si tu perfil es público.</span>
+          </div>
+          <label class="interruptor">
+            <input type="checkbox" data-campo="mostrar_correo" aria-label="Mostrar correo electrónico">
+            <span class="deslizador"></span>
+          </label>
+        </li>
+        <li class="opcion">
+          <div>
+            <strong>Mostrar cuando estoy activo</strong>
+            <span>Los demás ven si estás en línea. Solo se muestra si tu perfil es público.</span>
+          </div>
+          <label class="interruptor">
+            <input type="checkbox" data-campo="mostrar_estado_activo" aria-label="Mostrar cuando estoy activo">
+            <span class="deslizador"></span>
+          </label>
+        </li>
+        <li class="opcion">
+          <div>
+            <strong>Confirmación de lectura</strong>
+            <span>Permite que otros vean cuándo leíste sus mensajes (el "visto").</span>
+          </div>
+          <label class="interruptor">
+            <input type="checkbox" data-campo="confirmacion_lectura" aria-label="Confirmación de lectura">
+            <span class="deslizador"></span>
+          </label>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+
+  <script type="module" src="configuracion.js"></script>
+</body>
+</html>
