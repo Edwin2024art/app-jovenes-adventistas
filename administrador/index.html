@@ -2,68 +2,140 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#028859">
   <title>Panel de administrador | Conecta JA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../compartido/app.css">
   <link rel="stylesheet" href="administrador.css">
 </head>
 <body class="cargando">
-  <header class="barra">
-    <div class="barra-contenido">
-      <div class="marca">
-        <div class="logo">
-          <svg viewBox="0 0 32 32" width="21" height="21" fill="none" stroke="#028859" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="11" r="4.2"/><path d="M7.5 25c.6-4.6 4-7.2 8.5-7.2s7.9 2.6 8.5 7.2"/><path d="M5 13.5a3 3 0 013-3M27 13.5a3 3 0 00-3-3"/></svg>
-        </div>
-        <strong>Panel de administrador</strong>
-      </div>
-      <div class="barra-derecha">
-        <span id="admin-nombre" class="texto-suave ocultar-movil"></span>
-        <a href="../configuracion/" class="boton boton-secundario boton-pequeno">Configuración</a>
-        <button id="btn-salir" class="boton boton-secundario boton-pequeno">Cerrar sesión</button>
-      </div>
+  <header class="cabecera">
+    <a class="cabecera-logo" href="../inicio/">
+      <span class="logo" data-icono="escudo" data-tamano="19"></span>
+    </a>
+    <h1 class="cabecera-titulo">Administrador</h1>
+    <div class="cabecera-acciones">
+      <a class="boton-redondo" href="../notificaciones/" aria-label="Notificaciones" data-icono="campana">
+        <span class="insignia" data-insignia="notificaciones" hidden></span>
+      </a>
     </div>
   </header>
 
-  <main class="contenido">
-    <section class="estadisticas">
-      <div class="estadistica">
-        <span>Usuarios registrados</span>
-        <strong id="total-usuarios">0</strong>
+  <main class="contenido contenido-admin">
+    <div class="pestanas" role="tablist">
+      <button type="button" class="pestana activa" data-seccion="resumen"><span data-icono="usuarios" data-tamano="18"></span>Usuarios</button>
+      <button type="button" class="pestana" data-seccion="noticias"><span data-icono="megafono" data-tamano="18"></span>Noticias</button>
+      <button type="button" class="pestana" data-seccion="versiculo"><span data-icono="biblia" data-tamano="18"></span>Versículo</button>
+      <button type="button" class="pestana" data-seccion="reportes"><span data-icono="bandera" data-tamano="18"></span>Reportes<span id="insignia-reportes" class="insignia" hidden></span></button>
+    </div>
+
+    <section data-panel="resumen">
+      <div class="estadisticas">
+        <div class="estadistica"><span>Usuarios</span><strong id="total-usuarios">0</strong></div>
+        <div class="estadistica"><span>Nuevos esta semana</span><strong id="nuevos-semana">0</strong></div>
+        <div class="estadistica"><span>Publicaciones</span><strong id="total-publicaciones">0</strong></div>
+        <div class="estadistica estadistica-alerta"><span>Reportes pendientes</span><strong id="total-reportes">0</strong></div>
       </div>
-      <div class="estadistica">
-        <span>Administradores</span>
-        <strong id="total-admins">0</strong>
-      </div>
-      <div class="estadistica">
-        <span>Nuevos esta semana</span>
-        <strong id="nuevos-semana">0</strong>
+
+      <div class="tarjeta">
+        <div class="encabezado-tarjeta">
+          <div>
+            <h2>Usuarios</h2>
+            <p class="texto-suave">Gestiona quién tiene acceso de administrador.</p>
+          </div>
+          <input type="search" id="buscador-admin" placeholder="Buscar usuario..." autocomplete="off">
+        </div>
+
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Registro</th>
+                <th>Rol</th>
+                <th>Cambiar rol</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-usuarios"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <section class="tarjeta">
-      <div class="encabezado-tarjeta">
-        <div>
-          <h2>Usuarios</h2>
-          <p class="texto-suave">Gestiona quién tiene acceso de administrador.</p>
-        </div>
-        <input type="search" id="buscador-admin" placeholder="Buscar usuario..." autocomplete="off">
-      </div>
+    <section data-panel="noticias" hidden>
+      <form id="form-noticia" class="tarjeta" novalidate>
+        <h2>Publicar noticia o anuncio</h2>
+        <p class="texto-suave">Le llega como notificación a todos los usuarios y sale en Inicio.</p>
 
-      <div class="tabla-contenedor">
-        <table>
-          <thead>
-            <tr>
-              <th>Usuario</th>
-              <th>Registro</th>
-              <th>Rol</th>
-              <th>Cambiar rol</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-usuarios"></tbody>
-        </table>
+        <div class="campo-grupo separado">
+          <label for="noticia-titulo">Título</label>
+          <input type="text" id="noticia-titulo" maxlength="120" placeholder="Ej: Campamento de jóvenes este sábado">
+        </div>
+
+        <div class="campo-grupo">
+          <label for="noticia-contenido">Contenido</label>
+          <textarea id="noticia-contenido" rows="5" maxlength="3000" placeholder="Escribe los detalles del anuncio"></textarea>
+        </div>
+
+        <div class="campo-grupo">
+          <span class="etiqueta-campo">Imagen (opcional)</span>
+          <label class="elegir-imagen" for="noticia-imagen">
+            <span data-icono="imagen" data-tamano="20"></span>
+            <span id="noticia-imagen-nombre">Elegir imagen · JPG, PNG o WEBP · hasta 5 MB</span>
+          </label>
+          <input type="file" id="noticia-imagen" accept="image/jpeg,image/png,image/webp" hidden>
+          <img id="noticia-previa" class="noticia-previa" alt="" hidden>
+        </div>
+
+        <label class="casilla">
+          <input type="checkbox" id="noticia-fijada">
+          <span>Fijar arriba como <strong>Importante</strong></span>
+        </label>
+
+        <button type="submit" id="noticia-publicar" class="boton boton-completo">Publicar noticia</button>
+      </form>
+
+      <h2 class="titulo-seccion"><span data-icono="megafono" data-tamano="18"></span>Noticias publicadas</h2>
+      <div id="lista-noticias" class="lista-admin"></div>
+    </section>
+
+    <section data-panel="versiculo" hidden>
+      <form id="form-versiculo" class="tarjeta" novalidate>
+        <h2>Versículo del día</h2>
+        <p class="texto-suave">Sale arriba en Inicio para todos. Si un día no pones ninguno, se muestra el último que pusiste.</p>
+
+        <div class="campo-grupo separado">
+          <label for="versiculo-texto">Versículo</label>
+          <textarea id="versiculo-texto" rows="3" maxlength="600" placeholder="Porque de tal manera amó Dios al mundo..."></textarea>
+        </div>
+
+        <div class="fila-campos">
+          <div class="campo-grupo">
+            <label for="versiculo-ref">Referencia</label>
+            <input type="text" id="versiculo-ref" maxlength="60" placeholder="Juan 3:16">
+          </div>
+          <div class="campo-grupo">
+            <label for="versiculo-fecha">Fecha</label>
+            <input type="date" id="versiculo-fecha">
+          </div>
+        </div>
+
+        <button type="submit" class="boton boton-completo">Guardar versículo</button>
+      </form>
+
+      <h2 class="titulo-seccion"><span data-icono="biblia" data-tamano="18"></span>Programados y recientes</h2>
+      <div id="lista-versiculos" class="lista-admin"></div>
+    </section>
+
+    <section data-panel="reportes" hidden>
+      <div class="pestanas pestanas-chicas">
+        <button type="button" class="pestana activa" data-reportes="pendientes">Pendientes</button>
+        <button type="button" class="pestana" data-reportes="revisados">Revisados</button>
       </div>
+      <div id="lista-reportes" class="lista-reportes"></div>
     </section>
   </main>
 

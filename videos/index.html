@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Videos | Conecta JA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../compartido/app.css">
+  <link rel="stylesheet" href="videos.css">
+</head>
+<body class="cargando oscuro pagina-videos">
+  <div class="feed-arriba">
+    <a id="feed-volver" class="feed-volver" href="../perfil/" aria-label="Volver" data-icono="atras" data-tamano="26" hidden></a>
+    <div id="feed-pestanas" class="feed-pestanas" role="tablist">
+      <button type="button" class="feed-pestana" data-modo="siguiendo" role="tab">Siguiendo</button>
+      <button type="button" class="feed-pestana activa" data-modo="para_ti" role="tab">Para ti</button>
+    </div>
+    <strong id="feed-titulo" class="feed-titulo" hidden></strong>
+    <button type="button" id="boton-sonido" class="boton-sonido" aria-label="Activar sonido"></button>
+  </div>
+
+  <main id="feed" class="feed" tabindex="-1"></main>
+
+  <div class="feed-navegacion">
+    <button type="button" id="ir-arriba" aria-label="Anterior" data-icono="arriba" data-tamano="24"></button>
+    <button type="button" id="ir-abajo" aria-label="Siguiente" data-icono="abajo" data-tamano="24"></button>
+  </div>
+
+  <script type="module" src="videos.js"></script>
+</body>
+</html>

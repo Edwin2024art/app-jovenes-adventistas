@@ -409,4 +409,4 @@ if (esRecuperacion) {
 } else {
   const perfilActual = await obtenerPerfil();
   if (perfilActual) location.replace(rutaSegunRol(perfilActual.rol));
-}
+}

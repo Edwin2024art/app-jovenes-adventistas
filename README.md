@@ -6,47 +6,64 @@ Red social para jóvenes adventistas hecha con HTML, CSS y JavaScript, usando Su
 
 ```
 index.html                  Principal: revisa la sesión y manda a cada quien a su página
-principal.css               Estilos de la pantalla de carga
-principal.js                Redirección según el rol
-login/
-  index.html                Iniciar sesión, crear cuenta, recuperar y cambiar contraseña
-  login.css
-  login.js
-inicio/
-  index.html                Página del usuario (buscador de jóvenes)
-  inicio.css
-  inicio.js
-administrador/
-  index.html                Panel de administrador
-  administrador.css
-  administrador.js
+principal.css
+principal.js
+login/                      Iniciar sesión, crear cuenta, recuperar y cambiar contraseña
+inicio/                     Noticias, versículo del día y accesos rápidos
+videos/                     Videos y fotos estilo TikTok (Para ti / Siguiendo)
+crear/                      Publicar video, foto o diseñar una imagen con un versículo
+buscar/                     Buscador de jóvenes
+perfil/                     Mi perfil y el perfil de los demás (seguir, publicaciones)
+notificaciones/             Me gusta, seguidores, noticias nuevas y avisos
+configuracion/              Editar perfil, cuenta y privacidad
+administrador/              Usuarios, noticias, versículo del día y reportes
 compartido/
   config.js                 URL y anon key de Supabase
   supabase.js               Cliente de Supabase
   sesion.js                 Sesión, roles, rutas y errores
+  privacidad.js             Preferencias de privacidad y estado activo
+  contenido.js              Publicaciones, me gusta, seguir, reportes y utilidades
+  menu.js                   Menú de la app (abajo en el teléfono, lateral en la computadora)
+  iconos.js                 Íconos de toda la app
+  app.css                   Diseño compartido de todas las páginas
 supabase/
-  esquema.sql               Tablas, roles y seguridad
+  esquema.sql               Perfiles, roles y seguridad
+  contenido.sql             Publicaciones, me gusta, seguidores, noticias, versículos, reportes y notificaciones
 ```
+
+## Base de datos
+
+Corre en el SQL Editor de Supabase, en este orden:
+
+1. `supabase/esquema.sql`
+2. El SQL de privacidad (tabla `privacidad` y funciones `buscar_perfiles`, `obtener_perfil_visible`, `permite_visto`, `registrar_actividad`)
+3. `supabase/contenido.sql`
+
+`contenido.sql` también crea los buckets `publicaciones` (videos hasta 50 MB y fotos) y `noticias` (imágenes de hasta 5 MB). Se puede correr más de una vez sin romper nada.
 
 ## Cómo funciona la navegación
 
 - Entras a `/` y el `index.html` principal revisa si hay sesión.
 - Sin sesión → `/login/`
 - Usuario normal → `/inicio/`
-- Administrador → `/administrador/`
+- Administrador → `/administrador/` (y desde el menú puede usar toda la app)
 
 ## Cómo trabajar en equipo
 
 1. Clona el repo: `git clone <url-del-repo>`
-2. Crea tu rama: `git checkout -b nombre-de-tu-parte`
-3. Haz tus cambios y súbelos: `git add .` → `git commit -m "lo que hiciste"` → `git push -u origin nombre-de-tu-parte`
-4. Abre un Pull Request en GitHub hacia `main`.
+2. Antes de empezar, baja lo último: `git pull`
+3. Crea tu rama: `git checkout -b nombre-de-tu-parte`
+4. Haz tus cambios y súbelos: `git add .` → `git commit -m "lo que hiciste"` → `git push -u origin nombre-de-tu-parte`
+5. Abre un Pull Request en GitHub hacia `main`.
 
 ## Para agregar una sección nueva
 
 Crea su carpeta con su `index.html`, su CSS y su JS, igual que las demás. Por ejemplo `chat/`:
 
 ```html
+<link rel="stylesheet" href="../compartido/app.css">
+<link rel="stylesheet" href="chat.css">
+...
 <body class="cargando">
   ...
   <script type="module" src="chat.js"></script>
@@ -55,14 +72,16 @@ Crea su carpeta con su `index.html`, su CSS y su JS, igual que las demás. Por e
 
 ```js
 import { supabase } from "../compartido/supabase.js";
-import { protegerPagina, cerrarSesion } from "../compartido/sesion.js";
+import { protegerPagina } from "../compartido/sesion.js";
+import { montarMenu } from "../compartido/menu.js";
 
 const perfil = await protegerPagina();
+if (perfil) montarMenu(perfil, "chat");
 ```
 
-`protegerPagina()` saca al que no tiene sesión y devuelve el perfil del que entró: `id`, `nombre`, `usuario`, `rol` y `avatar_url`. Si le pasas `"admin"` o `"usuario"` solo deja entrar a ese rol.
+`protegerPagina()` saca al que no tiene sesión y devuelve el perfil del que entró. Si le pasas `"admin"` solo deja entrar al administrador. `montarMenu()` pone el menú de la app.
 
-Las rutas de todas las secciones están en `RUTAS` dentro de `compartido/sesion.js`.
+Para íconos usa `<span data-icono="corazon"></span>` en el HTML o `icono("corazon")` en el JS. La lista está en `compartido/iconos.js`.
 
 ## Colores
 
@@ -70,4 +89,4 @@ Verde `#028859` · Blanco `#FFFFFF` · Amarillo `#FFDD21` · Fuentes: Sora (tít
 
 ## Chat
 
-El buscador manda a `/chat/?con=<id-del-usuario>`. Quien haga el chat solo tiene que crear la carpeta `chat/` y leer el parámetro `con`.
+El buscador y los perfiles mandan a `/chat/?con=<id-del-usuario>`. Quien haga el chat solo tiene que crear la carpeta `chat/` y leer el parámetro `con`.

@@ -1,0 +1,121 @@
+import { supabase } from "./supabase.js";
+import { RUTAS, cerrarSesion, iniciales } from "./sesion.js";
+import { icono, pintarIconos } from "./iconos.js";
+import { iniciarActividad } from "./privacidad.js";
+
+const ENLACES = [
+  { id: "inicio", texto: "Inicio", icono: "inicio", ruta: RUTAS.inicio },
+  { id: "videos", texto: "Videos", icono: "videos", ruta: RUTAS.videos },
+  { id: "crear", texto: "Publicar", icono: "crear", ruta: RUTAS.crear, crear: true },
+  { id: "buscar", texto: "Buscar", icono: "buscar", ruta: RUTAS.buscar },
+  { id: "notificaciones", texto: "Notificaciones", icono: "campana", ruta: RUTAS.notificaciones, escritorio: true, insignia: true },
+  { id: "perfil", texto: "Perfil", icono: "perfil", ruta: RUTAS.perfil },
+  { id: "administrador", texto: "Administrador", icono: "escudo", ruta: RUTAS.administrador, escritorio: true, admin: true },
+];
+
+let temporizador = null;
+
+export function montarMenu(perfil, activo) {
+  document.querySelector(".menu-app")?.remove();
+  document.body.classList.add("con-menu");
+
+  const nav = document.createElement("nav");
+  nav.className = "menu-app";
+  nav.setAttribute("aria-label", "Menú principal");
+
+  const marca = document.createElement("a");
+  marca.className = "menu-marca";
+  marca.href = RUTAS.inicio;
+  marca.innerHTML = `<span class="logo">${icono("usuarios", 21)}</span><strong>Conecta JA</strong>`;
+  nav.appendChild(marca);
+
+  const lista = document.createElement("ul");
+  lista.className = "menu-lista";
+
+  ENLACES.filter((e) => !e.admin || perfil?.rol === "admin").forEach((e) => {
+    const li = document.createElement("li");
+    if (e.escritorio) li.className = "solo-escritorio";
+
+    const a = document.createElement("a");
+    a.href = e.ruta;
+    a.className = "menu-enlace" + (e.crear ? " menu-crear" : "") + (e.id === activo ? " activo" : "");
+    if (e.id === activo) a.setAttribute("aria-current", "page");
+
+    const caja = document.createElement("span");
+    caja.className = "menu-icono";
+    caja.innerHTML = icono(e.icono, e.crear ? 24 : 23);
+    if (e.insignia) {
+      const badge = document.createElement("span");
+      badge.className = "insignia";
+      badge.dataset.insignia = "notificaciones";
+      badge.hidden = true;
+      caja.appendChild(badge);
+    }
+
+    if (e.id === "perfil" && perfil) {
+      caja.classList.add("menu-avatar");
+      caja.innerHTML = "";
+      if (perfil.avatar_url) {
+        const img = document.createElement("img");
+        img.src = perfil.avatar_url;
+        img.alt = "";
+        caja.appendChild(img);
+      } else {
+        caja.textContent = iniciales(perfil.nombre);
+      }
+    }
+
+    const texto = document.createElement("span");
+    texto.className = "menu-texto";
+    texto.textContent = e.texto;
+
+    a.append(caja, texto);
+    li.appendChild(a);
+    lista.appendChild(li);
+  });
+
+  nav.appendChild(lista);
+
+  if (perfil) {
+    const pie = document.createElement("div");
+    pie.className = "menu-pie";
+
+    const ajustes = document.createElement("a");
+    ajustes.href = RUTAS.configuracion;
+    ajustes.className = "menu-enlace menu-chico" + (activo === "configuracion" ? " activo" : "");
+    ajustes.innerHTML = `<span class="menu-icono">${icono("ajustes", 20)}</span><span class="menu-texto">Configuración</span>`;
+
+    const salir = document.createElement("button");
+    salir.type = "button";
+    salir.className = "menu-enlace menu-chico";
+    salir.innerHTML = `<span class="menu-icono">${icono("salir", 20)}</span><span class="menu-texto">Cerrar sesión</span>`;
+    salir.addEventListener("click", cerrarSesion);
+
+    pie.append(ajustes, salir);
+    nav.appendChild(pie);
+  }
+
+  document.body.appendChild(nav);
+  pintarIconos();
+
+  if (perfil) {
+    iniciarActividad();
+    actualizarInsignia();
+    clearInterval(temporizador);
+    temporizador = setInterval(() => {
+      if (document.visibilityState === "visible") actualizarInsignia();
+    }, 60000);
+  }
+}
+
+export async function actualizarInsignia() {
+  const { count } = await supabase
+    .from("notificaciones")
+    .select("id", { count: "exact", head: true })
+    .eq("leida", false);
+
+  document.querySelectorAll('[data-insignia="notificaciones"]').forEach((el) => {
+    el.textContent = count > 9 ? "9+" : String(count ?? 0);
+    el.hidden = !count;
+  });
+}

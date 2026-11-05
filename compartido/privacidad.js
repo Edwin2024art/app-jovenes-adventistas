@@ -94,4 +94,4 @@ export function textoActividad(activoEn) {
   if (minutos < 60) return `Activo hace ${Math.floor(minutos)} min`;
   if (minutos < 1440) return `Activo hace ${Math.floor(minutos / 60)} h`;
   return "";
-}
+}

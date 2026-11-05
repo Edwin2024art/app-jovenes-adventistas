@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#028859">
+  <title>Publicar | Conecta JA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../compartido/app.css">
+  <link rel="stylesheet" href="crear.css">
+</head>
+<body class="cargando">
+  <header class="cabecera">
+    <a class="cabecera-logo" href="../inicio/">
+      <span class="logo" data-icono="usuarios" data-tamano="19"></span>
+    </a>
+    <h1 class="cabecera-titulo">Nueva publicación</h1>
+  </header>
+
+  <main class="contenido">
+    <div class="pestanas" role="tablist">
+      <button type="button" class="pestana activa" data-tipo="video" role="tab"><span data-icono="camara" data-tamano="18"></span>Video</button>
+      <button type="button" class="pestana" data-tipo="foto" role="tab"><span data-icono="imagen" data-tamano="18"></span>Foto</button>
+      <button type="button" class="pestana" data-tipo="versiculo" role="tab"><span data-icono="biblia" data-tamano="18"></span>Versículo</button>
+    </div>
+
+    <div class="crear-rejilla">
+      <section class="crear-vista">
+        <div id="vista-video" class="vista-caja" data-panel="video">
+          <label class="soltar" for="archivo-video" id="soltar-video">
+            <span class="soltar-icono" data-icono="subir" data-tamano="30"></span>
+            <strong>Elige un video</strong>
+            <span>MP4, WEBM o MOV · Hasta 60 segundos y 50 MB</span>
+          </label>
+          <video id="previa-video" class="previa" playsinline controls loop hidden></video>
+          <input type="file" id="archivo-video" accept="video/mp4,video/webm,video/quicktime" hidden>
+        </div>
+
+        <div id="vista-foto" class="vista-caja" data-panel="foto" hidden>
+          <label class="soltar" for="archivo-foto" id="soltar-foto">
+            <span class="soltar-icono" data-icono="imagen" data-tamano="30"></span>
+            <strong>Elige una foto</strong>
+            <span>JPG, PNG o WEBP · Hasta 10 MB</span>
+          </label>
+          <img id="previa-foto" class="previa" alt="Vista previa" hidden>
+          <input type="file" id="archivo-foto" accept="image/jpeg,image/png,image/webp" hidden>
+        </div>
+
+        <div class="vista-caja vista-versiculo" data-panel="versiculo" hidden>
+          <canvas id="lienzo" width="1080" height="1350"></canvas>
+        </div>
+
+        <button type="button" id="cambiar-archivo" class="boton boton-secundario boton-pequeno" hidden>Cambiar archivo</button>
+      </section>
+
+      <section class="tarjeta crear-formulario">
+        <div data-panel="versiculo" hidden>
+          <div class="campo-grupo">
+            <label for="versiculo-texto">Versículo o mensaje</label>
+            <textarea id="versiculo-texto" rows="4" maxlength="400" placeholder="Escribe el versículo o la frase que quieres compartir"></textarea>
+          </div>
+          <div class="campo-grupo">
+            <label for="versiculo-ref">Referencia</label>
+            <input type="text" id="versiculo-ref" maxlength="40" placeholder="Ej: Juan 3:16">
+          </div>
+          <div class="campo-grupo">
+            <span class="etiqueta-campo">Fondo</span>
+            <div id="fondos" class="fondos"></div>
+          </div>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" rows="3" maxlength="300" placeholder="Cuéntale a la comunidad sobre tu publicación"></textarea>
+          <span class="ayuda-campo"><span id="contador">0</span>/300</span>
+        </div>
+
+        <p class="crear-normas">
+          <span data-icono="escudo" data-tamano="16"></span>
+          Comparte contenido sano y respetuoso. Las publicaciones se pueden reportar y el administrador puede eliminarlas.
+        </p>
+
+        <button type="button" id="publicar" class="boton boton-completo" disabled>
+          <span data-icono="subir" data-tamano="18"></span><span id="publicar-texto">Publicar</span>
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="crear.js"></script>
+</body>
+</html>

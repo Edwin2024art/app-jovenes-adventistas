@@ -1,0 +1,81 @@
+.caja-busqueda {
+  position: relative;
+  margin: 4px 0 12px;
+}
+
+.caja-busqueda-icono {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--texto-suave);
+  pointer-events: none;
+}
+
+.caja-busqueda input {
+  height: 54px;
+  padding-left: 48px;
+  border-radius: 16px;
+  font-size: 16px;
+  box-shadow: var(--sombra-suave);
+}
+
+.estado-busqueda {
+  font-size: 13.5px;
+  color: var(--texto-suave);
+  margin: 0 4px 12px;
+}
+
+.lista-usuarios {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.tarjeta-usuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-suave);
+}
+
+.tarjeta-usuario-enlace {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.info strong,
+.info span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.info span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--texto-suave);
+}
+
+.info .activo {
+  color: var(--acento);
+  font-weight: 700;
+}
+
+.tarjeta-usuario .boton-pequeno {
+  padding: 8px 12px;
+}

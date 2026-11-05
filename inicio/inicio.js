@@ -1,100 +1,136 @@
-import { protegerPagina, cerrarSesion, iniciales, limpiarBusqueda } from "../compartido/sesion.js";
-import { RUTAS } from "../compartido/sesion.js";
-import { buscarPerfiles, iniciarActividad, textoActividad } from "../compartido/privacidad.js";
+import { supabase } from "../compartido/supabase.js";
+import { protegerPagina } from "../compartido/sesion.js";
+import { montarMenu } from "../compartido/menu.js";
+import { icono } from "../compartido/iconos.js";
+import { tiempoRelativo, versiculoDeRespaldo, hoyLocal } from "../compartido/contenido.js";
 
-const perfil = await protegerPagina("usuario");
+const perfil = await protegerPagina();
 
 if (perfil) {
-  iniciarActividad();
+  montarMenu(perfil, "inicio");
 
-  document.getElementById("saludo").textContent = `Hola, ${perfil.nombre.split(" ")[0]}`;
-  document.getElementById("mi-usuario").textContent = "@" + perfil.usuario;
-  const miAvatar = document.getElementById("mi-avatar");
-  if (perfil.avatar_url) {
-    const img = document.createElement("img");
-    img.src = perfil.avatar_url;
-    img.alt = "";
-    miAvatar.appendChild(img);
-  } else {
-    miAvatar.textContent = iniciales(perfil.nombre);
-  }
-  document.getElementById("btn-salir").addEventListener("click", cerrarSesion);
-
-  const buscador = document.getElementById("buscador");
-  const resultados = document.getElementById("resultados");
-  const estado = document.getElementById("estado-busqueda");
-  let temporizador;
-
-  buscador.addEventListener("input", () => {
-    clearTimeout(temporizador);
-    temporizador = setTimeout(() => buscar(buscador.value), 300);
+  const hora = new Date().getHours();
+  const saludo = hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches";
+  document.getElementById("saludo").textContent = `${saludo}, ${perfil.nombre.split(" ")[0]} 👋`;
+  document.getElementById("fecha-hoy").textContent = new Date().toLocaleDateString("es-DO", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
   });
+  document.getElementById("btn-publicar-noticia").hidden = perfil.rol !== "admin";
 
-  async function buscar(texto) {
-    const termino = limpiarBusqueda(texto);
-    resultados.innerHTML = "";
+  cargarVersiculo();
+  cargarNoticias();
 
-    if (termino.length < 2) {
-      estado.textContent = "Escribe al menos 2 letras para buscar.";
-      return;
-    }
+  async function cargarVersiculo() {
+    const { data } = await supabase
+      .from("versiculos")
+      .select("texto, referencia")
+      .lte("fecha", hoyLocal())
+      .order("fecha", { ascending: false })
+      .limit(1)
+      .maybeSingle();
 
-    estado.textContent = "Buscando...";
-
-    let data;
-    try {
-      data = await buscarPerfiles(termino);
-    } catch {
-      estado.textContent = "No se pudo buscar. Intenta de nuevo.";
-      return;
-    }
-
-    if (!data.length) {
-      estado.textContent = `No encontramos a nadie con "${termino}".`;
-      return;
-    }
-
-    estado.textContent = `${data.length} resultado${data.length === 1 ? "" : "s"}`;
-    data.forEach((p) => resultados.appendChild(tarjetaUsuario(p)));
+    const v = data ?? versiculoDeRespaldo();
+    document.getElementById("versiculo-texto").textContent = v.texto;
+    document.getElementById("versiculo-referencia").textContent = v.referencia;
+    document.getElementById("versiculo-crear").href =
+      `../crear/?tipo=versiculo&texto=${encodeURIComponent(v.texto)}&ref=${encodeURIComponent(v.referencia)}`;
+    document.getElementById("versiculo").hidden = false;
   }
 
-  function tarjetaUsuario(p) {
-    const li = document.createElement("li");
-    li.className = "tarjeta-usuario";
+  async function cargarNoticias() {
+    const lista = document.getElementById("lista-noticias");
+    const listaFijadas = document.getElementById("lista-fijadas");
 
-    const avatar = document.createElement("div");
-    avatar.className = "avatar";
-    if (p.avatar_url) {
-      const img = document.createElement("img");
-      img.src = p.avatar_url;
-      img.alt = "";
-      avatar.appendChild(img);
+    const { data, error } = await supabase
+      .from("noticias")
+      .select("id, titulo, contenido, imagen_url, fijada, creado_en")
+      .order("fijada", { ascending: false })
+      .order("creado_en", { ascending: false })
+      .limit(40);
+
+    lista.innerHTML = "";
+
+    if (error) {
+      lista.appendChild(estadoVacio("megafono", "No se pudieron cargar las noticias", "Revisa tu conexión e intenta de nuevo."));
+      return;
+    }
+
+    const fijadas = data.filter((n) => n.fijada);
+    const normales = data.filter((n) => !n.fijada);
+
+    document.getElementById("seccion-fijadas").hidden = !fijadas.length;
+    fijadas.forEach((n) => listaFijadas.appendChild(tarjetaNoticia(n)));
+
+    if (!normales.length) {
+      lista.appendChild(estadoVacio("megafono", "Todavía no hay noticias", "Aquí vas a ver los anuncios y avisos importantes de la administración."));
     } else {
-      avatar.textContent = iniciales(p.nombre);
+      normales.forEach((n) => lista.appendChild(tarjetaNoticia(n)));
     }
 
-    const info = document.createElement("div");
-    info.className = "info";
-    const nombre = document.createElement("strong");
-    nombre.textContent = p.nombre;
-    const usuario = document.createElement("span");
-    usuario.textContent = "@" + p.usuario;
-    info.append(nombre, usuario);
+    const destino = location.hash.match(/^#noticia-(.+)$/);
+    if (destino) {
+      const el = document.getElementById(`noticia-${destino[1]}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        el.classList.add("resaltada");
+        setTimeout(() => el.classList.remove("resaltada"), 2500);
+      }
+    }
+  }
 
-    // Solo llega con valor si el usuario permite mostrar su estado activo
-    const actividad = textoActividad(p.activo_en);
-    if (actividad) {
-      const estadoActivo = document.createElement("span");
-      estadoActivo.textContent = actividad;
-      info.appendChild(estadoActivo);
+  function tarjetaNoticia(n) {
+    const art = document.createElement("article");
+    art.className = "noticia" + (n.fijada ? " fijada" : "");
+    art.id = `noticia-${n.id}`;
+
+    if (n.imagen_url) {
+      const img = document.createElement("img");
+      img.className = "noticia-imagen";
+      img.src = n.imagen_url;
+      img.alt = "";
+      img.loading = "lazy";
+      art.appendChild(img);
     }
 
-    const enlace = document.createElement("a");
-    enlace.className = "boton boton-pequeno";
-    enlace.href = `${RUTAS.chat}?con=${encodeURIComponent(p.id)}`;
-    enlace.textContent = "Mensaje";
+    const cuerpo = document.createElement("div");
+    cuerpo.className = "noticia-cuerpo";
 
-    li.append(avatar, info, enlace);
-    return li;
+    const meta = document.createElement("div");
+    meta.className = "noticia-meta";
+    meta.innerHTML = `<span class="noticia-autor"><span class="logo">${icono("usuarios", 13)}</span>Conecta JA</span><span>·</span>`;
+    const fecha = document.createElement("span");
+    fecha.textContent = tiempoRelativo(n.creado_en);
+    meta.appendChild(fecha);
+    if (n.fijada) {
+      const et = document.createElement("span");
+      et.className = "etiqueta etiqueta-dorada";
+      et.innerHTML = `${icono("pin", 12)}Fijada`;
+      meta.appendChild(et);
+    }
+
+    const h3 = document.createElement("h3");
+    h3.textContent = n.titulo;
+
+    const p = document.createElement("p");
+    p.className = "noticia-texto";
+    p.textContent = n.contenido;
+
+    cuerpo.append(meta, h3, p);
+    art.appendChild(cuerpo);
+    return art;
+  }
+
+  function estadoVacio(nombreIcono, titulo, texto) {
+    const div = document.createElement("div");
+    div.className = "vacio-estado tarjeta";
+    div.innerHTML = `<div class="vacio-icono">${icono(nombreIcono, 30)}</div>`;
+    const h = document.createElement("h3");
+    h.textContent = titulo;
+    const p = document.createElement("p");
+    p.textContent = texto;
+    div.append(h, p);
+    return div;
   }
 }

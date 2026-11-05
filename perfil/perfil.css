@@ -1,0 +1,167 @@
+.perfil-cabeza {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 10px 0 6px;
+}
+
+.perfil-avatar .avatar {
+  width: 104px;
+  height: 104px;
+  font-size: 36px;
+  border: 4px solid var(--superficie);
+  box-shadow: 0 0 0 3px var(--dorado), var(--sombra);
+}
+
+.perfil-cabeza h2 {
+  margin-top: 14px;
+  font-size: 22px;
+}
+
+.perfil-usuario {
+  margin: 2px 0 8px;
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+.perfil-numeros {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 100%;
+  max-width: 440px;
+  margin: 16px 0 4px;
+}
+
+.perfil-numeros li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.perfil-numeros li + li {
+  border-left: 1px solid var(--borde);
+}
+
+.perfil-numeros strong {
+  font-family: var(--fuente-titulo);
+  font-size: 19px;
+}
+
+.perfil-numeros span {
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.perfil-descripcion {
+  max-width: 440px;
+  margin-top: 12px;
+  font-size: 14.5px;
+  white-space: pre-line;
+}
+
+.perfil-acciones {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.perfil-acciones .boton {
+  min-width: 132px;
+}
+
+#boton-seguir.siguiendo {
+  background: var(--superficie);
+  color: var(--texto);
+  border: 1.5px solid var(--borde);
+  box-shadow: none;
+}
+
+.perfil-pestana {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 26px 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--texto);
+  font-size: 14px;
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.celda {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #0b1a14;
+  color: #fff;
+}
+
+.celda video,
+.celda img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.celda:hover video,
+.celda:hover img {
+  transform: scale(1.04);
+}
+
+.celda-tipo {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.celda-me-gusta {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.celda-me-gusta .icono {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.celda::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 40%;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .perfil-cabeza {
+    padding-top: 20px;
+  }
+
+  .rejilla {
+    gap: 6px;
+  }
+
+  .celda {
+    border-radius: 10px;
+  }
+}
