@@ -1,5 +1,5 @@
 import { supabase } from "../compartido/supabase.js";
-import { protegerPagina, cerrarSesion, traducirError, iniciales, rutaSegunRol } from "../compartido/sesion.js";
+import { protegerPagina, cerrarSesion, traducirError, iniciales, RUTAS } from "../compartido/sesion.js";
 import { obtenerPrivacidad, guardarPrivacidad, iniciarActividad } from "../compartido/privacidad.js";
 import { montarMenu } from "../compartido/menu.js";
 
@@ -8,9 +8,9 @@ const $ = (id) => document.getElementById(id);
 const perfil = await protegerPagina();
 
 if (perfil) {
-  montarMenu(perfil, "configuracion");
+  montarMenu(perfil, "perfil");
   iniciarActividad();
-  $("volver").href = rutaSegunRol(perfil.rol);
+  $("volver").href = RUTAS.perfil;
 
   function aviso(texto, tipo = "ok") {
     const el = document.createElement("div");

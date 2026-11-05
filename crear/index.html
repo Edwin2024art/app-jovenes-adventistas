@@ -13,9 +13,7 @@
 </head>
 <body class="cargando">
   <header class="cabecera">
-    <a class="cabecera-logo" href="../inicio/">
-      <span class="logo" data-icono="usuarios" data-tamano="19"></span>
-    </a>
+    <a class="boton-redondo" href="../perfil/" aria-label="Volver al perfil" data-icono="atras"></a>
     <h1 class="cabecera-titulo">Nueva publicación</h1>
   </header>
 
@@ -23,12 +21,11 @@
     <div class="pestanas" role="tablist">
       <button type="button" class="pestana activa" data-tipo="video" role="tab"><span data-icono="camara" data-tamano="18"></span>Video</button>
       <button type="button" class="pestana" data-tipo="foto" role="tab"><span data-icono="imagen" data-tamano="18"></span>Foto</button>
-      <button type="button" class="pestana" data-tipo="versiculo" role="tab"><span data-icono="biblia" data-tamano="18"></span>Versículo</button>
     </div>
 
     <div class="crear-rejilla">
       <section class="crear-vista">
-        <div id="vista-video" class="vista-caja" data-panel="video">
+        <div class="vista-caja" data-panel="video">
           <label class="soltar" for="archivo-video" id="soltar-video">
             <span class="soltar-icono" data-icono="subir" data-tamano="30"></span>
             <strong>Elige un video</strong>
@@ -38,7 +35,7 @@
           <input type="file" id="archivo-video" accept="video/mp4,video/webm,video/quicktime" hidden>
         </div>
 
-        <div id="vista-foto" class="vista-caja" data-panel="foto" hidden>
+        <div class="vista-caja" data-panel="foto" hidden>
           <label class="soltar" for="archivo-foto" id="soltar-foto">
             <span class="soltar-icono" data-icono="imagen" data-tamano="30"></span>
             <strong>Elige una foto</strong>
@@ -48,32 +45,13 @@
           <input type="file" id="archivo-foto" accept="image/jpeg,image/png,image/webp" hidden>
         </div>
 
-        <div class="vista-caja vista-versiculo" data-panel="versiculo" hidden>
-          <canvas id="lienzo" width="1080" height="1350"></canvas>
-        </div>
-
         <button type="button" id="cambiar-archivo" class="boton boton-secundario boton-pequeno" hidden>Cambiar archivo</button>
       </section>
 
       <section class="tarjeta crear-formulario">
-        <div data-panel="versiculo" hidden>
-          <div class="campo-grupo">
-            <label for="versiculo-texto">Versículo o mensaje</label>
-            <textarea id="versiculo-texto" rows="4" maxlength="400" placeholder="Escribe el versículo o la frase que quieres compartir"></textarea>
-          </div>
-          <div class="campo-grupo">
-            <label for="versiculo-ref">Referencia</label>
-            <input type="text" id="versiculo-ref" maxlength="40" placeholder="Ej: Juan 3:16">
-          </div>
-          <div class="campo-grupo">
-            <span class="etiqueta-campo">Fondo</span>
-            <div id="fondos" class="fondos"></div>
-          </div>
-        </div>
-
         <div class="campo-grupo">
           <label for="descripcion">Descripción</label>
-          <textarea id="descripcion" rows="3" maxlength="300" placeholder="Cuéntale a la comunidad sobre tu publicación"></textarea>
+          <textarea id="descripcion" rows="4" maxlength="300" placeholder="Cuéntale a la comunidad sobre tu publicación"></textarea>
           <span class="ayuda-campo"><span id="contador">0</span>/300</span>
         </div>
 

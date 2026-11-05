@@ -153,7 +153,7 @@ if (perfil) {
       if (modo === "siguiendo") {
         feed.appendChild(slideVacio("usuarioMas", "Todavía no sigues a nadie", "Cuando sigas a otros jóvenes, sus videos y fotos van a salir aquí.", "Buscar jóvenes", RUTAS.buscar));
       } else {
-        feed.appendChild(slideVacio("videos", "Todavía no hay publicaciones", "Sé el primero en compartir un video o un versículo con la comunidad.", "Publicar", RUTAS.crear));
+        feed.appendChild(slideVacio("videos", "Todavía no hay publicaciones", "Sé el primero en compartir un video o una foto con la comunidad.", "Publicar", RUTAS.crear));
       }
     }
 

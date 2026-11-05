@@ -21,7 +21,6 @@ if (yo) {
 
   $("perfil-atras").hidden = esYo;
   $("perfil-logo").hidden = !esYo;
-  $("perfil-ajustes").hidden = !esYo;
   if (!esYo && history.length > 1) {
     $("perfil-atras").addEventListener("click", (e) => {
       e.preventDefault();
@@ -67,7 +66,6 @@ if (yo) {
 
     if (esYo) {
       $("acciones-propias").hidden = false;
-      $("ir-admin").hidden = yo.rol !== "admin";
     } else {
       $("acciones-otro").hidden = false;
       $("boton-mensaje").href = `${RUTAS.chat}?con=${encodeURIComponent(datos.id)}`;
@@ -122,13 +120,13 @@ if (yo) {
       const h = document.createElement("h3");
       h.textContent = esYo ? "Todavía no has publicado" : "Todavía no hay publicaciones";
       const p = document.createElement("p");
-      p.textContent = esYo ? "Comparte un video, una foto o un versículo con la comunidad." : "Cuando publique algo lo vas a ver aquí.";
+      p.textContent = esYo ? "Comparte un video o una foto con la comunidad." : "Cuando publique algo lo vas a ver aquí.";
       vacio.append(h, p);
       if (esYo) {
         const a = document.createElement("a");
         a.className = "boton";
         a.href = RUTAS.crear;
-        a.textContent = "Crear mi primera publicación";
+        a.textContent = "Publicar mi primer video o foto";
         vacio.appendChild(a);
       }
       rejilla.appendChild(vacio);

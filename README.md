@@ -9,9 +9,10 @@ index.html                  Principal: revisa la sesión y manda a cada quien a 
 principal.css
 principal.js
 login/                      Iniciar sesión, crear cuenta, recuperar y cambiar contraseña
-inicio/                     Noticias, versículo del día y accesos rápidos
+inicio/                     Noticias y versículo del día (el admin entra directo a su panel)
 videos/                     Videos y fotos estilo TikTok (Para ti / Siguiendo)
-crear/                      Publicar video, foto o diseñar una imagen con un versículo
+comunidades/                Comunidades (pendiente, la desarrolla otro integrante)
+crear/                      Publicar video o foto (se entra desde el perfil)
 buscar/                     Buscador de jóvenes
 perfil/                     Mi perfil y el perfil de los demás (seguir, publicaciones)
 notificaciones/             Me gusta, seguidores, noticias nuevas y avisos
@@ -46,7 +47,7 @@ Corre en el SQL Editor de Supabase, en este orden:
 - Entras a `/` y el `index.html` principal revisa si hay sesión.
 - Sin sesión → `/login/`
 - Usuario normal → `/inicio/`
-- Administrador → `/administrador/` (y desde el menú puede usar toda la app)
+- Administrador → `/administrador/`, que es su Inicio (desde el menú usa el resto de la app)
 
 ## Cómo trabajar en equipo
 

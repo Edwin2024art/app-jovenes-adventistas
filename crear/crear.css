@@ -74,31 +74,6 @@
   background: #000;
 }
 
-.vista-versiculo canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.fondos {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
-}
-
-.fondo-opcion {
-  aspect-ratio: 1;
-  border: 3px solid transparent;
-  border-radius: 12px;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-  transition: transform 0.15s, border-color 0.15s;
-}
-
-.fondo-opcion.activo {
-  border-color: var(--texto);
-  transform: scale(1.06);
-}
-
 .crear-normas {
   display: flex;
   gap: 8px;

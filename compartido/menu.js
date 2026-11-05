@@ -6,11 +6,10 @@ import { iniciarActividad } from "./privacidad.js";
 const ENLACES = [
   { id: "inicio", texto: "Inicio", icono: "inicio", ruta: RUTAS.inicio },
   { id: "videos", texto: "Videos", icono: "videos", ruta: RUTAS.videos },
-  { id: "crear", texto: "Publicar", icono: "crear", ruta: RUTAS.crear, crear: true },
+  { id: "comunidades", texto: "Comunidad", icono: "comunidad", ruta: RUTAS.comunidades },
   { id: "buscar", texto: "Buscar", icono: "buscar", ruta: RUTAS.buscar },
   { id: "notificaciones", texto: "Notificaciones", icono: "campana", ruta: RUTAS.notificaciones, escritorio: true, insignia: true },
   { id: "perfil", texto: "Perfil", icono: "perfil", ruta: RUTAS.perfil },
-  { id: "administrador", texto: "Administrador", icono: "escudo", ruta: RUTAS.administrador, escritorio: true, admin: true },
 ];
 
 let temporizador = null;
@@ -32,18 +31,22 @@ export function montarMenu(perfil, activo) {
   const lista = document.createElement("ul");
   lista.className = "menu-lista";
 
-  ENLACES.filter((e) => !e.admin || perfil?.rol === "admin").forEach((e) => {
+  const esAdmin = perfil?.rol === "admin";
+  if (esAdmin && activo === "administrador") activo = "inicio";
+  marca.href = esAdmin ? RUTAS.administrador : RUTAS.inicio;
+
+  ENLACES.forEach((e) => {
     const li = document.createElement("li");
     if (e.escritorio) li.className = "solo-escritorio";
 
     const a = document.createElement("a");
-    a.href = e.ruta;
-    a.className = "menu-enlace" + (e.crear ? " menu-crear" : "") + (e.id === activo ? " activo" : "");
+    a.href = e.id === "inicio" && esAdmin ? RUTAS.administrador : e.ruta;
+    a.className = "menu-enlace" + (e.id === activo ? " activo" : "");
     if (e.id === activo) a.setAttribute("aria-current", "page");
 
     const caja = document.createElement("span");
     caja.className = "menu-icono";
-    caja.innerHTML = icono(e.icono, e.crear ? 24 : 23);
+    caja.innerHTML = icono(e.icono, 23);
     if (e.insignia) {
       const badge = document.createElement("span");
       badge.className = "insignia";

@@ -1,24 +1,15 @@
 import { supabase } from "../compartido/supabase.js";
-import { protegerPagina } from "../compartido/sesion.js";
+import { protegerPagina, RUTAS } from "../compartido/sesion.js";
 import { montarMenu } from "../compartido/menu.js";
 import { icono } from "../compartido/iconos.js";
 import { tiempoRelativo, versiculoDeRespaldo, hoyLocal } from "../compartido/contenido.js";
 
 const perfil = await protegerPagina();
 
-if (perfil) {
+if (perfil?.rol === "admin") {
+  location.replace(RUTAS.administrador + (location.hash.startsWith("#noticia") ? "#noticias" : ""));
+} else if (perfil) {
   montarMenu(perfil, "inicio");
-
-  const hora = new Date().getHours();
-  const saludo = hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches";
-  document.getElementById("saludo").textContent = `${saludo}, ${perfil.nombre.split(" ")[0]} 👋`;
-  document.getElementById("fecha-hoy").textContent = new Date().toLocaleDateString("es-DO", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-  document.getElementById("btn-publicar-noticia").hidden = perfil.rol !== "admin";
-
   cargarVersiculo();
   cargarNoticias();
 
@@ -34,8 +25,6 @@ if (perfil) {
     const v = data ?? versiculoDeRespaldo();
     document.getElementById("versiculo-texto").textContent = v.texto;
     document.getElementById("versiculo-referencia").textContent = v.referencia;
-    document.getElementById("versiculo-crear").href =
-      `../crear/?tipo=versiculo&texto=${encodeURIComponent(v.texto)}&ref=${encodeURIComponent(v.referencia)}`;
     document.getElementById("versiculo").hidden = false;
   }
 

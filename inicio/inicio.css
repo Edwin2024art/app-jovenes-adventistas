@@ -1,29 +1,8 @@
-.saludo {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 6px 2px 16px;
-}
-
-.saludo h2 {
-  font-size: 26px;
-}
-
-.saludo-fecha {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--texto-suave);
-}
-
-.saludo-fecha::first-letter {
-  text-transform: uppercase;
-}
-
 .versiculo {
   position: relative;
   overflow: hidden;
-  padding: 22px 22px 18px;
+  margin-top: 6px;
+  padding: 22px 22px 20px;
   border-radius: 24px;
   color: #fff;
   background:
@@ -67,7 +46,7 @@
 .versiculo blockquote {
   position: relative;
   z-index: 1;
-  margin: 14px 0 16px;
+  margin: 14px 0 12px;
   font-family: var(--fuente-titulo);
   font-size: clamp(18px, 4.6vw, 22px);
   font-weight: 700;
@@ -75,69 +54,10 @@
   letter-spacing: -0.01em;
 }
 
-.versiculo-pie {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
 .versiculo cite {
   font-style: normal;
   font-weight: 700;
   color: var(--dorado);
-}
-
-.versiculo-boton {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
-  font-size: 13px;
-}
-
-.accesos {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.acceso {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 6px;
-  border-radius: var(--radio);
-  background: var(--superficie);
-  color: var(--texto);
-  font-size: 12.5px;
-  box-shadow: var(--sombra-suave);
-  transition: transform 0.15s;
-}
-
-.acceso:active {
-  transform: scale(0.96);
-}
-
-.acceso-icono {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: var(--acento-suave);
-  color: var(--acento);
-}
-
-.acceso-dorado {
-  background: var(--dorado-suave);
-  color: #8a6d00;
 }
 
 .lista-noticias {
@@ -209,11 +129,7 @@
 }
 
 @media (min-width: 900px) {
-  .saludo h2 {
-    font-size: 30px;
-  }
-
   .versiculo {
-    padding: 28px 30px 22px;
+    padding: 28px 30px 24px;
   }
 }
