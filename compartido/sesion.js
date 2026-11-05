@@ -54,7 +54,9 @@ export function traducirError(mensaje = "") {
   if (m.includes("database error saving new user")) return "Ese nombre de usuario ya está en uso.";
   if (m.includes("should be different")) return "La nueva contraseña tiene que ser diferente a la anterior.";
   if (m.includes("weak") || m.includes("pwned")) return "Esa contraseña es muy débil. Prueba con otra más segura.";
-  if (m.includes("rate limit")) return "Demasiados intentos. Espera un momento y vuelve a probar.";
+  if (m.includes("email rate limit")) return "Se enviaron demasiados correos en poco tiempo. Intenta de nuevo en un rato.";
+  if (m.includes("for security purposes")) return "Por seguridad, espera unos segundos antes de volver a intentarlo.";
+  if (m.includes("rate limit") || m.includes("too many")) return "Demasiados intentos. Espera un momento y vuelve a probar.";
   return "Ocurrió un error: " + mensaje;
 }
 
