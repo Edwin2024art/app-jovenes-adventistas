@@ -82,6 +82,37 @@ create table if not exists public.notificaciones (
 
 create index if not exists notificaciones_usuario_idx on public.notificaciones (usuario_id, creado_en desc);
 
+-- ==========================================================================
+-- NUEVA TABLA: EVENTOS (HU-15)
+-- ==========================================================================
+create table if not exists public.eventos (
+  id uuid primary key default gen_random_uuid(),
+  titulo text not null check (char_length(titulo) between 3 and 150),
+  descripcion text not null check (char_length(descripcion) <= 2000),
+  fecha_inicio timestamptz not null,
+  ubicacion text not null check (char_length(ubicacion) <= 200),
+  categoria text not null check (categoria in ('Espiritual', 'Música', 'Deportes', 'Campamento', 'Social')),
+  imagen_url text,
+  imagen_ruta text,
+  creado_por uuid references public.perfiles(id) on delete set null,
+  creado_en timestamptz not null default now()
+);
+
+create index if not exists eventos_fecha_idx on public.eventos (fecha_inicio asc);
+create index if not exists eventos_categoria_idx on public.eventos (categoria);
+
+-- Habilitar RLS y políticas para eventos
+alter table public.eventos enable row level security;
+
+drop policy if exists "Ver eventos" on public.eventos;
+create policy "Ver eventos" on public.eventos
+for select to authenticated using (true);
+
+drop policy if exists "Admin gestiona eventos" on public.eventos;
+create policy "Admin gestiona eventos" on public.eventos
+for all to authenticated using (public.es_admin()) with check (public.es_admin());
+-- ==========================================================================
+
 alter table public.publicaciones enable row level security;
 alter table public.me_gusta enable row level security;
 alter table public.seguidores enable row level security;
