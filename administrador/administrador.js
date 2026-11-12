@@ -138,11 +138,25 @@ if (perfil) {
 
     const tdAccion = document.createElement("td");
     if (u.id !== perfil.id) {
+      const acciones = document.createElement("div");
+      acciones.className = "acciones-usuario";
+
       const select = document.createElement("select");
       select.innerHTML = `<option value="usuario">Usuario</option><option value="admin">Administrador</option>`;
       select.value = u.rol;
+      select.setAttribute("aria-label", `Rol de ${u.nombre}`);
       select.addEventListener("change", () => cambiarRol(u, select));
-      tdAccion.appendChild(select);
+
+      const borrar = document.createElement("button");
+      borrar.type = "button";
+      borrar.className = "boton-icono peligro";
+      borrar.title = "Eliminar usuario";
+      borrar.setAttribute("aria-label", `Eliminar a ${u.nombre}`);
+      borrar.innerHTML = icono("basura", 18);
+      borrar.addEventListener("click", () => eliminarUsuario(u));
+
+      acciones.append(select, borrar);
+      tdAccion.appendChild(acciones);
     } else {
       tdAccion.textContent = "Tú";
       tdAccion.className = "texto-suave";
@@ -172,6 +186,36 @@ if (perfil) {
     }
 
     nota("Rol actualizado.");
+    cargarEstadisticas();
+    cargarUsuarios($("buscador-admin").value);
+  }
+
+  async function eliminarUsuario(u) {
+    if (u.rol === "admin") {
+      await dialogo({
+        titulo: "No se puede eliminar",
+        mensaje: `${u.nombre} es administrador. Primero cámbialo a usuario y después lo puedes eliminar.`,
+        aceptar: "Entendido",
+        cancelar: null,
+      });
+      return;
+    }
+
+    const ok = await dialogo({
+      titulo: `¿Eliminar a ${u.nombre}?`,
+      mensaje: `Se borra la cuenta de @${u.usuario} con sus publicaciones, mensajes, seguidores y notificaciones. Esto no se puede deshacer.`,
+      aceptar: "Eliminar usuario",
+      peligro: true,
+    });
+    if (!ok) return;
+
+    const { error } = await supabase.rpc("eliminar_usuario", { p_id: u.id });
+    if (error) {
+      nota(error.message?.includes("administrador") ? error.message : `No se pudo eliminar. ${explicarError(error, "supabase/usuarios.sql")}`, "error");
+      return;
+    }
+
+    nota("Usuario eliminado.");
     cargarEstadisticas();
     cargarUsuarios($("buscador-admin").value);
   }

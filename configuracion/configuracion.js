@@ -58,7 +58,7 @@ if (perfil) {
     $("hub-nombre").textContent = perfil.nombre;
     $("hub-usuario").textContent = "@" + perfil.usuario;
     $("hub-correo").textContent = perfil.correo ?? "";
-    $("hub-usuario-fijo").textContent = `@${perfil.usuario} · no se puede cambiar`;
+    $("hub-usuario-fijo").textContent = "@" + perfil.usuario;
 
     const foto = $("foto-preview");
     foto.replaceChildren();
