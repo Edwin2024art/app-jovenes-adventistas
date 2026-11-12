@@ -109,6 +109,7 @@ export function montarMenu(perfil, activo) {
 
   document.body.appendChild(nav);
   pintarBotonesTema();
+  observarTema();
   pintarIconos();
 
   if (perfil) {
@@ -142,12 +143,40 @@ export function temaOscuro() {
   return document.documentElement.getAttribute("data-tema") === "oscuro";
 }
 
-export function alternarTema() {
-  const oscuro = !temaOscuro();
-  if (oscuro) document.documentElement.setAttribute("data-tema", "oscuro");
-  else document.documentElement.removeAttribute("data-tema");
-  try { localStorage.setItem("conectaja_tema", oscuro ? "oscuro" : "claro"); } catch {}
+export function modoTema() {
+  try {
+    const modo = localStorage.getItem("conectaja_tema");
+    return ["claro", "oscuro", "auto"].includes(modo) ? modo : "claro";
+  } catch {
+    return "claro";
+  }
+}
+
+export function cambiarTema(modo) {
+  try { localStorage.setItem("conectaja_tema", modo); } catch {}
+  if (window.conectaAplicarTema) {
+    window.conectaAplicarTema();
+  } else if (modo === "oscuro") {
+    document.documentElement.setAttribute("data-tema", "oscuro");
+  } else {
+    document.documentElement.removeAttribute("data-tema");
+  }
   pintarBotonesTema();
+}
+
+export function alternarTema() {
+  cambiarTema(temaOscuro() ? "claro" : "oscuro");
+}
+
+let observandoTema = false;
+
+function observarTema() {
+  if (observandoTema) return;
+  observandoTema = true;
+  new MutationObserver(pintarBotonesTema).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-tema"],
+  });
 }
 
 export function pintarBotonesTema() {

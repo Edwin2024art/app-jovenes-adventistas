@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#028859">
+  <meta name="theme-color" content="#F5F6F3">
   <title>Configuración | Conecta JA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,150 +13,219 @@
   <link rel="stylesheet" href="configuracion.css">
 </head>
 <body class="cargando">
-  <header class="barra">
-    <div class="barra-contenido">
-      <div class="marca">
-        <div class="logo">
-          <svg viewBox="0 0 32 32" width="21" height="21" fill="none" stroke="#028859" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="11" r="4.2"/><path d="M7.5 25c.6-4.6 4-7.2 8.5-7.2s7.9 2.6 8.5 7.2"/><path d="M5 13.5a3 3 0 013-3M27 13.5a3 3 0 00-3-3"/></svg>
-        </div>
-        <strong class="ocultar-movil">Conecta JA</strong>
-      </div>
+  <header class="cabecera">
+    <a id="config-atras" class="boton-redondo config-atras" href="#" aria-label="Volver a Configuración" data-icono="atras" hidden></a>
+    <h1 id="config-titulo" class="cabecera-titulo">Configuración</h1>
+    <div class="cabecera-acciones">
+      <button type="submit" form="form-perfil" id="guardar-arriba" class="boton boton-pequeno config-guardar-arriba" hidden>Guardar</button>
+      <a class="boton-redondo" href="../notificaciones/" aria-label="Notificaciones" data-icono="campana">
+        <span class="insignia" data-insignia="notificaciones" hidden></span>
+      </a>
     </div>
   </header>
 
-  <main class="contenido">
-    <h1 class="titulo-pagina">Configuración y privacidad</h1>
-
-    <section class="tarjeta seccion" id="sec-perfil">
-      <h2>Editar perfil</h2>
-      <p class="texto-suave">Así te ven los demás miembros.</p>
-
-      <div class="foto-fila">
-        <div id="foto-preview" class="avatar avatar-grande"></div>
-        <div class="foto-botones">
-          <label class="boton boton-pequeno" for="foto-input">Cambiar foto</label>
-          <input type="file" id="foto-input" accept="image/jpeg,image/png,image/webp" hidden>
-          <button type="button" id="foto-quitar" class="boton boton-secundario boton-pequeno">Quitar foto</button>
+  <main id="config" class="contenido config-rejilla" data-vista="inicio">
+    <nav class="config-hub" aria-label="Secciones de configuración">
+      <section class="config-tarjeta config-yo">
+        <div class="config-yo-fila">
+          <span id="hub-avatar"></span>
+          <div class="config-yo-info">
+            <strong id="hub-nombre"></strong>
+            <span id="hub-usuario"></span>
+          </div>
         </div>
+        <a class="config-editar" href="#editar" data-enlace-vista="editar">
+          <span data-icono="lapiz" data-tamano="18"></span>Editar perfil
+        </a>
+      </section>
+
+      <section class="config-grupo">
+        <h2 class="config-etiqueta">Apariencia</h2>
+        <div class="config-temas" role="group" aria-label="Tema de la app">
+          <button type="button" data-modo="claro" aria-pressed="false"><span data-icono="sol"></span>Claro</button>
+          <button type="button" data-modo="oscuro" aria-pressed="false"><span data-icono="luna"></span>Oscuro</button>
+          <button type="button" data-modo="auto" aria-pressed="false"><span data-icono="celular"></span>Automático</button>
+        </div>
+        <p class="config-nota">Automático sigue el modo de tu teléfono o computadora.</p>
+      </section>
+
+      <section class="config-grupo">
+        <h2 class="config-etiqueta">Cuenta</h2>
+        <div class="config-lista">
+          <div class="config-fila">
+            <span class="config-icono" data-icono="correo" data-tamano="19"></span>
+            <span class="config-texto">
+              <strong>Correo</strong>
+              <span id="hub-correo"></span>
+            </span>
+          </div>
+          <div class="config-fila">
+            <span class="config-icono" data-icono="perfil" data-tamano="19"></span>
+            <span class="config-texto">
+              <strong>Usuario</strong>
+              <span id="hub-usuario-fijo"></span>
+            </span>
+          </div>
+          <button type="button" id="abrir-clave" class="config-fila">
+            <span class="config-icono" data-icono="candado" data-tamano="19"></span>
+            <span class="config-texto">
+              <strong>Cambiar contraseña</strong>
+              <span>Mínimo 8 caracteres, con mayúsculas y un número</span>
+            </span>
+            <span class="config-flecha" data-icono="adelante" data-tamano="18"></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="config-grupo">
+        <h2 class="config-etiqueta">Privacidad</h2>
+        <div class="config-lista">
+          <a class="config-fila" href="#privacidad" data-enlace-vista="privacidad">
+            <span class="config-icono" data-icono="escudo" data-tamano="19"></span>
+            <span class="config-texto">
+              <strong>Quién ve mi información</strong>
+              <span id="hub-privacidad">Cargando...</span>
+            </span>
+            <span class="config-flecha" data-icono="adelante" data-tamano="18"></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="config-grupo">
+        <h2 class="config-etiqueta">Ayuda</h2>
+        <div class="config-lista">
+          <button type="button" id="abrir-normas" class="config-fila">
+            <span class="config-icono config-icono-dorado" data-icono="libro" data-tamano="19"></span>
+            <span class="config-texto"><strong>Normas de la comunidad</strong></span>
+            <span class="config-flecha" data-icono="adelante" data-tamano="18"></span>
+          </button>
+          <button type="button" id="btn-salir" class="config-fila config-peligro">
+            <span class="config-icono" data-icono="salir" data-tamano="19"></span>
+            <span class="config-texto"><strong>Cerrar sesión</strong></span>
+          </button>
+        </div>
+        <p class="config-pie">Conecta JA · Comunidad juvenil adventista</p>
+      </section>
+    </nav>
+
+    <section id="vista-editar" class="config-panel" aria-labelledby="titulo-editar">
+      <h2 id="titulo-editar" class="config-panel-titulo">Editar perfil</h2>
+
+      <div class="config-tarjeta config-foto">
+        <div class="config-foto-caja">
+          <span id="foto-preview" class="avatar config-avatar"></span>
+          <label class="config-foto-camara" for="foto-input" aria-label="Cambiar foto" data-icono="fotoCamara" data-tamano="18"></label>
+        </div>
+        <div class="config-foto-botones">
+          <label class="boton boton-secundario boton-pequeno" for="foto-input">Cambiar foto</label>
+          <button type="button" id="foto-quitar" class="boton boton-pequeno config-quitar">Quitar</button>
+        </div>
+        <span class="ayuda-campo">JPG, PNG o WEBP · máximo 2 MB</span>
+        <input type="file" id="foto-input" accept="image/jpeg,image/png,image/webp" hidden>
       </div>
-      <p class="ayuda">JPG, PNG o WEBP. Máximo 2 MB.</p>
 
-      <form id="form-perfil" novalidate>
-        <label class="campo" for="perfil-nombre">Nombre</label>
-        <input type="text" id="perfil-nombre" maxlength="60" autocomplete="name">
-
-        <label class="campo" for="perfil-descripcion">Descripción</label>
-        <textarea id="perfil-descripcion" rows="4" maxlength="300" placeholder="Cuéntales algo sobre ti"></textarea>
-        <p class="ayuda contador"><span id="contador">0</span>/300</p>
-
-        <button type="submit" id="perfil-guardar" class="boton">Guardar cambios</button>
+      <form id="form-perfil" class="config-tarjeta" novalidate>
+        <div class="campo-grupo">
+          <label for="perfil-nombre">Nombre</label>
+          <input type="text" id="perfil-nombre" maxlength="60" autocomplete="name">
+        </div>
+        <div class="campo-grupo">
+          <label for="perfil-usuario">Usuario</label>
+          <input type="text" id="perfil-usuario" readonly>
+          <span class="ayuda-campo">Tu usuario es único y no se puede cambiar.</span>
+        </div>
+        <div class="campo-grupo">
+          <label for="perfil-descripcion">Descripción</label>
+          <textarea id="perfil-descripcion" rows="4" maxlength="300" placeholder="Cuéntales algo sobre ti"></textarea>
+          <span class="ayuda-campo config-contador"><span id="contador">0</span>/300</span>
+        </div>
+        <button type="submit" id="perfil-guardar" class="boton config-guardar-abajo">Guardar cambios</button>
       </form>
     </section>
 
-    <section class="tarjeta seccion" id="sec-apariencia">
-      <h2>Apariencia</h2>
-      <p class="texto-suave">Elige cómo quieres ver la app en este dispositivo.</p>
+    <section id="vista-privacidad" class="config-panel" aria-labelledby="titulo-privacidad">
+      <h2 id="titulo-privacidad" class="config-panel-titulo">Privacidad</h2>
 
-      <ul class="opciones">
-        <li class="opcion">
-          <div>
-            <strong>Modo oscuro</strong>
-            <span>Colores oscuros que cansan menos la vista de noche.</span>
+      <div class="config-grupo">
+        <h3 class="config-etiqueta">Así te ven los demás</h3>
+        <div class="config-tarjeta previa">
+          <div class="previa-fila">
+            <span class="previa-avatar">
+              <span id="previa-avatar"></span>
+              <span id="previa-punto" class="previa-punto" hidden></span>
+            </span>
+            <span class="previa-info">
+              <strong id="previa-nombre"></strong>
+              <span id="previa-usuario"></span>
+              <span id="previa-activo" class="previa-activo" hidden>Activo ahora</span>
+            </span>
           </div>
-          <label class="interruptor">
-            <input type="checkbox" id="tema-oscuro" aria-label="Modo oscuro">
-            <span class="deslizador"></span>
-          </label>
-        </li>
-      </ul>
-    </section>
+          <p id="previa-descripcion" class="previa-descripcion" hidden></p>
+          <span id="previa-correo" class="previa-linea" hidden><span data-icono="correo" data-tamano="16"></span><span id="previa-correo-texto"></span></span>
+          <span id="previa-privado" class="previa-linea previa-privado" hidden><span data-icono="candado" data-tamano="16"></span>Este perfil es privado</span>
+        </div>
+        <p class="config-nota">La tarjeta cambia en vivo mientras tocas las opciones.</p>
+      </div>
 
-    <section class="tarjeta seccion" id="sec-cuenta">
-      <h2>Cuenta</h2>
-      <p class="texto-suave">Datos de acceso de tu cuenta.</p>
-
-      <label class="campo" for="cuenta-correo">Correo electrónico</label>
-      <input type="email" id="cuenta-correo" readonly>
-
-      <label class="campo" for="cuenta-usuario">Usuario</label>
-      <input type="text" id="cuenta-usuario" readonly>
-
-      <h3>Cambiar contraseña</h3>
-      <form id="form-password" novalidate>
-        <label class="campo" for="pass-nueva">Nueva contraseña</label>
-        <input type="password" id="pass-nueva" autocomplete="new-password">
-
-        <label class="campo" for="pass-confirmar">Confirmar contraseña</label>
-        <input type="password" id="pass-confirmar" autocomplete="new-password">
-        <p class="ayuda">Mínimo 8 caracteres, con mayúsculas, minúsculas y un número.</p>
-
-        <button type="submit" id="pass-guardar" class="boton">Cambiar contraseña</button>
-      </form>
-
-      <button type="button" id="btn-salir" class="boton boton-secundario separado">Cerrar sesión</button>
-    </section>
-
-    <section class="tarjeta seccion" id="sec-privacidad">
-      <h2>Privacidad</h2>
-      <p class="texto-suave">Decide qué pueden ver los demás miembros. Los cambios se guardan al instante.</p>
-
-      <ul class="opciones">
-        <li class="opcion">
-          <div>
-            <strong>Perfil público</strong>
-            <span>Si lo desactivas, los demás solo verán tu nombre y tu foto. Se ocultan tu descripción, tu correo y tu estado activo.</span>
-          </div>
-          <label class="interruptor">
-            <input type="checkbox" data-campo="perfil_publico" aria-label="Perfil público">
-            <span class="deslizador"></span>
-          </label>
-        </li>
-        <li class="opcion">
-          <div>
-            <strong>Mostrar foto de perfil</strong>
-            <span>Si lo desactivas, los demás verán tus iniciales en lugar de tu foto.</span>
-          </div>
-          <label class="interruptor">
-            <input type="checkbox" data-campo="mostrar_foto" aria-label="Mostrar foto de perfil">
-            <span class="deslizador"></span>
-          </label>
-        </li>
-        <li class="opcion">
-          <div>
-            <strong>Mostrar correo electrónico</strong>
-            <span>Solo se muestra si tu perfil es público.</span>
-          </div>
-          <label class="interruptor">
-            <input type="checkbox" data-campo="mostrar_correo" aria-label="Mostrar correo electrónico">
-            <span class="deslizador"></span>
-          </label>
-        </li>
-        <li class="opcion">
-          <div>
-            <strong>Mostrar cuando estoy activo</strong>
-            <span>Los demás ven si estás en línea. Solo se muestra si tu perfil es público.</span>
-          </div>
-          <label class="interruptor">
-            <input type="checkbox" data-campo="mostrar_estado_activo" aria-label="Mostrar cuando estoy activo">
-            <span class="deslizador"></span>
-          </label>
-        </li>
-        <li class="opcion">
-          <div>
-            <strong>Confirmación de lectura</strong>
-            <span>Permite que otros vean cuándo leíste sus mensajes (el "visto").</span>
-          </div>
-          <label class="interruptor">
-            <input type="checkbox" data-campo="confirmacion_lectura" aria-label="Confirmación de lectura">
-            <span class="deslizador"></span>
-          </label>
-        </li>
-      </ul>
+      <div class="config-grupo">
+        <h3 class="config-etiqueta">Opciones</h3>
+        <ul class="config-lista opciones">
+          <li class="opcion">
+            <span class="config-texto">
+              <strong>Perfil público</strong>
+              <span>Los demás ven tu descripción y tus publicaciones.</span>
+            </span>
+            <label class="interruptor">
+              <input type="checkbox" data-campo="perfil_publico" aria-label="Perfil público">
+              <span class="deslizador"></span>
+            </label>
+          </li>
+          <li class="opcion">
+            <span class="config-texto">
+              <strong>Mostrar mi foto</strong>
+              <span>Si la apagas, verán tus iniciales.</span>
+            </span>
+            <label class="interruptor">
+              <input type="checkbox" data-campo="mostrar_foto" aria-label="Mostrar mi foto">
+              <span class="deslizador"></span>
+            </label>
+          </li>
+          <li class="opcion" data-depende>
+            <span class="config-texto">
+              <strong>Mostrar mi correo</strong>
+              <span data-texto="Aparece debajo de tu descripción.">Aparece debajo de tu descripción.</span>
+            </span>
+            <label class="interruptor">
+              <input type="checkbox" data-campo="mostrar_correo" aria-label="Mostrar mi correo">
+              <span class="deslizador"></span>
+            </label>
+          </li>
+          <li class="opcion" data-depende>
+            <span class="config-texto">
+              <strong>Mostrar cuando estoy activo</strong>
+              <span data-texto="El puntito verde junto a tu foto.">El puntito verde junto a tu foto.</span>
+            </span>
+            <label class="interruptor">
+              <input type="checkbox" data-campo="mostrar_estado_activo" aria-label="Mostrar cuando estoy activo">
+              <span class="deslizador"></span>
+            </label>
+          </li>
+          <li class="opcion">
+            <span class="config-texto">
+              <strong>Confirmación de lectura</strong>
+              <span>Los demás ven cuándo leíste sus mensajes (el "visto").</span>
+            </span>
+            <label class="interruptor">
+              <input type="checkbox" data-campo="confirmacion_lectura" aria-label="Confirmación de lectura">
+              <span class="deslizador"></span>
+            </label>
+          </li>
+        </ul>
+        <p class="config-nota">Los cambios se guardan solos. Si tu perfil es privado, las opciones que dependen de él se apagan.</p>
+      </div>
     </section>
   </main>
 
-  <div id="avisos" class="avisos" aria-live="polite"></div>
-
   <script type="module" src="configuracion.js"></script>
 </body>
-</html>
+</html>
