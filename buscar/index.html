@@ -16,7 +16,7 @@
     <a class="cabecera-logo" href="../inicio/">
       <span class="logo" data-icono="usuarios" data-tamano="19"></span>
     </a>
-    <h1 class="cabecera-titulo">Buscar jóvenes</h1>
+    <h1 class="cabecera-titulo">Buscar</h1>
     <div class="cabecera-acciones">
       <a class="boton-redondo" href="../notificaciones/" aria-label="Notificaciones" data-icono="campana">
         <span class="insignia" data-insignia="notificaciones" hidden></span>
@@ -27,7 +27,15 @@
   <main class="contenido">
     <div class="caja-busqueda">
       <span class="caja-busqueda-icono" data-icono="buscar" data-tamano="20"></span>
-      <input type="search" id="buscador" placeholder="Buscar por nombre o @usuario" autocomplete="off" enterkeyhint="search">
+      <input type="search" id="buscador" placeholder="Buscar por nombre o @usuario..." autocomplete="off" enterkeyhint="search">
+    </div>
+
+    
+    <div class="filtro-busqueda-container" style="margin-top: 12px; margin-bottom: 12px;">
+      <select id="tipo-filtro" class="input-filtro" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--borde-color, #ccc);">
+        <option value="usuarios">Usuarios</option>
+        <option value="eventos">Eventos</option>
+      </select>
     </div>
 
     <p id="estado-busqueda" class="estado-busqueda">Encuentra a otros miembros por su nombre o usuario, síguelos y conversa con ellos.</p>

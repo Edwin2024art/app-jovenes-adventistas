@@ -2,6 +2,7 @@ import { protegerPagina, iniciales, limpiarBusqueda, RUTAS } from "../compartido
 import { buscarPerfiles, textoActividad } from "../compartido/privacidad.js";
 import { montarMenu } from "../compartido/menu.js";
 import { icono } from "../compartido/iconos.js";
+import { supabase } from "../compartido/supabase.js"; // Aseguramos la importación de supabase por si acaso
 
 const perfil = await protegerPagina();
 
@@ -11,22 +12,32 @@ if (perfil) {
   const buscador = document.getElementById("buscador");
   const resultados = document.getElementById("resultados");
   const estado = document.getElementById("estado-busqueda");
+  const tipoFiltro = document.getElementById("tipo-filtro"); // Selector de usuarios/eventos
   let temporizador;
 
   const inicial = new URLSearchParams(location.search).get("q");
   if (inicial) {
     buscador.value = inicial;
-    buscar(inicial);
+    ejecutarBusqueda(inicial);
   } else {
     buscador.focus();
   }
 
   buscador.addEventListener("input", () => {
     clearTimeout(temporizador);
-    temporizador = setTimeout(() => buscar(buscador.value), 300);
+    temporizador = setTimeout(() => ejecutarBusqueda(buscador.value), 300);
   });
 
-  async function buscar(texto) {
+  // Si cambia el tipo de filtro, relanzamos la búsqueda si ya hay texto
+  if (tipoFiltro) {
+    tipoFiltro.addEventListener("change", () => {
+      if (buscador.value.trim().length >= 2) {
+        ejecutarBusqueda(buscador.value);
+      }
+    });
+  }
+
+  async function ejecutarBusqueda(texto) {
     const termino = limpiarBusqueda(texto);
     resultados.innerHTML = "";
 
@@ -35,7 +46,17 @@ if (perfil) {
       return;
     }
 
-    estado.textContent = "Buscando...";
+    const tipoSeleccionado = tipoFiltro ? tipoFiltro.value : "usuarios";
+
+    if (tipoSeleccionado === "eventos") {
+      await buscarEventos(termino);
+    } else {
+      await buscarUsuarios(termino);
+    }
+  }
+
+  async function buscarUsuarios(termino) {
+    estado.textContent = "Buscando usuarios...";
 
     let data;
     try {
@@ -54,6 +75,32 @@ if (perfil) {
 
     estado.textContent = `${data.length} resultado${data.length === 1 ? "" : "s"}`;
     data.forEach((p) => resultados.appendChild(tarjetaUsuario(p)));
+  }
+
+  async function buscarEventos(termino) {
+    estado.textContent = "Buscando eventos...";
+
+    try {
+      // Consulta a la tabla de eventos en Supabase (según tu esquema de la HU-15)
+      const { data, error } = await supabase
+        .from('eventos')
+        .select('*')
+        .ilike('titulo', `%${termino}%`);
+
+      if (error) throw error;
+
+      if (!data || !data.length) {
+        estado.textContent = `No encontramos eventos con "${termino}".`;
+        return;
+      }
+
+      estado.textContent = `${data.length} evento${data.length === 1 ? "" : "s"} encontrado${data.length === 1 ? "" : "s"}`;
+      data.forEach((e) => resultados.appendChild(tarjetaEvento(e)));
+
+    } catch (error) {
+      console.error("Error al buscar eventos:", error);
+      estado.textContent = "No se pudieron buscar los eventos. Intenta de nuevo.";
+    }
   }
 
   function tarjetaUsuario(p) {
@@ -100,6 +147,25 @@ if (perfil) {
     enlace.innerHTML = icono("mensaje", 18);
 
     li.append(enlacePerfil, enlace);
+    return li;
+  }
+
+  function tarjetaEvento(e) {
+    const li = document.createElement("li");
+    li.className = "tarjeta-usuario"; // Reutilizamos la clase de tarjeta para mantener consistencia visual
+
+    const info = document.createElement("div");
+    info.className = "info";
+    
+    const titulo = document.createElement("strong");
+    titulo.textContent = e.titulo || "Evento sin título";
+    
+    const detalles = document.createElement("span");
+    detalles.textContent = `${e.fecha ? e.fecha : ''} ${e.ubicacion ? '- ' + e.ubicacion : ''}`;
+    
+    info.append(titulo, detalles);
+    li.append(info);
+    
     return li;
   }
 }
