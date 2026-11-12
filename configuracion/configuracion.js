@@ -1,7 +1,7 @@
 import { supabase } from "../compartido/supabase.js";
-import { protegerPagina, cerrarSesion, traducirError, iniciales, RUTAS } from "../compartido/sesion.js";
+import { protegerPagina, cerrarSesion, traducirError, iniciales } from "../compartido/sesion.js";
 import { obtenerPrivacidad, guardarPrivacidad, iniciarActividad } from "../compartido/privacidad.js";
-import { montarMenu } from "../compartido/menu.js";
+import { montarMenu, temaOscuro, alternarTema } from "../compartido/menu.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -10,7 +10,6 @@ const perfil = await protegerPagina();
 if (perfil) {
   montarMenu(perfil, "perfil");
   iniciarActividad();
-  $("volver").href = RUTAS.perfil;
 
   function aviso(texto, tipo = "ok") {
     const el = document.createElement("div");
@@ -139,6 +138,16 @@ if (perfil) {
     perfil.descripcion = descripcion || null;
     pintarAvatar();
     aviso("Perfil actualizado.");
+  });
+
+  const interruptorTema = $("tema-oscuro");
+  interruptorTema.checked = temaOscuro();
+  interruptorTema.addEventListener("change", () => {
+    if (interruptorTema.checked !== temaOscuro()) alternarTema();
+  });
+  new MutationObserver(() => (interruptorTema.checked = temaOscuro())).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-tema"],
   });
 
   // =====================================================
