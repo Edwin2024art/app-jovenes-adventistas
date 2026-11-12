@@ -3,6 +3,7 @@ import { protegerPagina, RUTAS } from "../compartido/sesion.js";
 import { montarMenu } from "../compartido/menu.js";
 import { icono } from "../compartido/iconos.js";
 import { tiempoRelativo, versiculoDeRespaldo, hoyLocal } from "../compartido/contenido.js";
+import { obtenerEventos, tarjetaEventoCompacta } from "../compartido/eventos.js";
 
 const perfil = await protegerPagina();
 
@@ -12,6 +13,20 @@ if (perfil?.rol === "admin") {
   montarMenu(perfil, "inicio");
   cargarVersiculo();
   cargarNoticias();
+  cargarEventos();
+
+  async function cargarEventos() {
+    let eventos = [];
+    try {
+      eventos = await obtenerEventos({ cuando: "proximos", limite: 6 });
+    } catch {
+      return;
+    }
+    if (!eventos.length) return;
+    const fila = document.getElementById("lista-eventos");
+    eventos.forEach((e) => fila.appendChild(tarjetaEventoCompacta(e)));
+    document.getElementById("seccion-eventos").hidden = false;
+  }
 
   async function cargarVersiculo() {
     const { data } = await supabase
@@ -23,7 +38,12 @@ if (perfil?.rol === "admin") {
       .maybeSingle();
 
     const v = data ?? versiculoDeRespaldo();
-    document.getElementById("versiculo-texto").textContent = v.texto;
+    document.getElementById("versiculo-fecha").textContent = new Date().toLocaleDateString("es-DO", {
+      weekday: "long",
+      day: "numeric",
+      month: "short",
+    });
+    document.getElementById("versiculo-texto").textContent = `“${v.texto}”`;
     document.getElementById("versiculo-referencia").textContent = v.referencia;
     document.getElementById("versiculo").hidden = false;
   }
@@ -42,7 +62,7 @@ if (perfil?.rol === "admin") {
     lista.innerHTML = "";
 
     if (error) {
-      lista.appendChild(estadoVacio("megafono", "No se pudieron cargar las noticias", "Revisa tu conexión e intenta de nuevo."));
+      lista.appendChild(estadoVacio("megafono", "No se pudieron cargar los anuncios", "Revisa tu conexión e intenta de nuevo."));
       return;
     }
 
@@ -50,18 +70,19 @@ if (perfil?.rol === "admin") {
     const normales = data.filter((n) => !n.fijada);
 
     document.getElementById("seccion-fijadas").hidden = !fijadas.length;
-    fijadas.forEach((n) => listaFijadas.appendChild(tarjetaNoticia(n)));
+    fijadas.forEach((n) => listaFijadas.appendChild(tarjetaFijada(n)));
 
     if (!normales.length) {
-      lista.appendChild(estadoVacio("megafono", "Todavía no hay noticias", "Aquí vas a ver los anuncios y avisos importantes de la administración."));
+      lista.appendChild(estadoVacio("megafono", "Todavía no hay anuncios", "Aquí vas a ver los avisos de la administración."));
     } else {
-      normales.forEach((n) => lista.appendChild(tarjetaNoticia(n)));
+      normales.forEach((n) => lista.appendChild(filaAnuncio(n)));
     }
 
     const destino = location.hash.match(/^#noticia-(.+)$/);
     if (destino) {
       const el = document.getElementById(`noticia-${destino[1]}`);
       if (el) {
+        if (el.classList.contains("anuncio")) abrirAnuncio(el, true);
         el.scrollIntoView({ behavior: "smooth", block: "start" });
         el.classList.add("resaltada");
         setTimeout(() => el.classList.remove("resaltada"), 2500);
@@ -69,9 +90,9 @@ if (perfil?.rol === "admin") {
     }
   }
 
-  function tarjetaNoticia(n) {
+  function tarjetaFijada(n) {
     const art = document.createElement("article");
-    art.className = "noticia" + (n.fijada ? " fijada" : "");
+    art.className = "noticia";
     art.id = `noticia-${n.id}`;
 
     if (n.imagen_url) {
@@ -88,16 +109,7 @@ if (perfil?.rol === "admin") {
 
     const meta = document.createElement("div");
     meta.className = "noticia-meta";
-    meta.innerHTML = `<span class="noticia-autor"><span class="logo">${icono("usuarios", 13)}</span>Conecta JA</span><span>·</span>`;
-    const fecha = document.createElement("span");
-    fecha.textContent = tiempoRelativo(n.creado_en);
-    meta.appendChild(fecha);
-    if (n.fijada) {
-      const et = document.createElement("span");
-      et.className = "etiqueta etiqueta-dorada";
-      et.innerHTML = `${icono("pin", 12)}Fijada`;
-      meta.appendChild(et);
-    }
+    meta.textContent = `Administración · ${tiempoRelativo(n.creado_en)}`;
 
     const h3 = document.createElement("h3");
     h3.textContent = n.titulo;
@@ -111,9 +123,78 @@ if (perfil?.rol === "admin") {
     return art;
   }
 
+  function filaAnuncio(n) {
+    const item = document.createElement("article");
+    item.className = "anuncio";
+    item.id = `noticia-${n.id}`;
+
+    const fila = document.createElement("button");
+    fila.type = "button";
+    fila.className = "anuncio-boton";
+    fila.setAttribute("aria-expanded", "false");
+
+    const contenidoFila = document.createElement("span");
+    contenidoFila.className = "anuncio-fila";
+
+    const fecha = new Date(n.creado_en);
+    const caja = document.createElement("span");
+    caja.className = "anuncio-fecha";
+    const dia = document.createElement("strong");
+    dia.textContent = fecha.getDate();
+    const mes = document.createElement("span");
+    mes.textContent = fecha.toLocaleDateString("es-DO", { month: "short" }).replace(".", "");
+    caja.append(dia, mes);
+
+    const info = document.createElement("span");
+    info.className = "anuncio-info";
+    const titulo = document.createElement("span");
+    titulo.className = "anuncio-titulo";
+    titulo.style.display = "block";
+    titulo.textContent = n.titulo;
+    const resumen = document.createElement("span");
+    resumen.className = "anuncio-resumen";
+    resumen.style.display = "block";
+    resumen.textContent = n.contenido;
+    info.append(titulo, resumen);
+
+    const flecha = document.createElement("span");
+    flecha.className = "anuncio-flecha";
+    flecha.innerHTML = icono("abajo", 20);
+
+    contenidoFila.append(caja, info, flecha);
+    fila.appendChild(contenidoFila);
+
+    const detalle = document.createElement("div");
+    detalle.className = "anuncio-detalle";
+    detalle.hidden = true;
+    if (n.imagen_url) {
+      const img = document.createElement("img");
+      img.src = n.imagen_url;
+      img.alt = "";
+      img.loading = "lazy";
+      detalle.appendChild(img);
+    }
+    const p = document.createElement("p");
+    p.textContent = n.contenido;
+    detalle.appendChild(p);
+
+    fila.addEventListener("click", () => abrirAnuncio(item, detalle.hidden));
+
+    item.append(fila, detalle);
+    return item;
+  }
+
+  function abrirAnuncio(item, abrir) {
+    const fila = item.querySelector("button");
+    const detalle = item.querySelector(".anuncio-detalle");
+    detalle.hidden = !abrir;
+    fila.classList.toggle("abierto", abrir);
+    fila.setAttribute("aria-expanded", String(abrir));
+  }
+
   function estadoVacio(nombreIcono, titulo, texto) {
     const div = document.createElement("div");
-    div.className = "vacio-estado tarjeta";
+    div.className = "vacio-estado";
     div.innerHTML = `<div class="vacio-icono">${icono(nombreIcono, 30)}</div>`;
     const h = document.createElement("h3");
     h.textContent = titulo;

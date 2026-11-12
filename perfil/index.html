@@ -7,16 +7,13 @@
   <title>Perfil | Conecta JA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../compartido/app.css">
   <link rel="stylesheet" href="perfil.css">
 </head>
 <body class="cargando">
   <header class="cabecera">
     <a id="perfil-atras" class="boton-redondo" href="../buscar/" aria-label="Volver" data-icono="atras" hidden></a>
-    <a id="perfil-logo" class="cabecera-logo" href="../inicio/">
-      <span class="logo" data-icono="usuarios" data-tamano="19"></span>
-    </a>
     <h1 id="perfil-titulo" class="cabecera-titulo">Perfil</h1>
     <div class="cabecera-acciones">
       <a class="boton-redondo" href="../notificaciones/" aria-label="Notificaciones" data-icono="campana">
@@ -29,22 +26,25 @@
     <div id="perfil-cargando" class="cargador"></div>
 
     <section id="perfil-cabeza" class="perfil-cabeza" hidden>
-      <div id="perfil-avatar" class="perfil-avatar"></div>
-      <h2 id="perfil-nombre"></h2>
-      <p id="perfil-usuario" class="perfil-usuario"></p>
-      <span id="perfil-rol" class="etiqueta etiqueta-dorada" hidden><span data-icono="escudo" data-tamano="13"></span>Administrador</span>
+      <div class="perfil-identidad">
+        <div id="perfil-avatar" class="perfil-avatar"></div>
+        <div class="perfil-nombres">
+          <h2 id="perfil-nombre"></h2>
+          <p id="perfil-usuario" class="perfil-usuario"></p>
+          <span id="perfil-rol" class="etiqueta etiqueta-verde" hidden><span data-icono="escudo" data-tamano="13"></span>Administrador</span>
+        </div>
+      </div>
+
+      <p id="perfil-descripcion" class="perfil-descripcion" hidden></p>
 
       <ul class="perfil-numeros">
         <li><strong id="n-publicaciones">0</strong><span>Publicaciones</span></li>
         <li><strong id="n-seguidores">0</strong><span>Seguidores</span></li>
         <li><strong id="n-siguiendo">0</strong><span>Siguiendo</span></li>
-        <li><strong id="n-me-gusta">0</strong><span>Me gusta</span></li>
       </ul>
 
-      <p id="perfil-descripcion" class="perfil-descripcion" hidden></p>
-
       <div id="acciones-propias" class="perfil-acciones" hidden>
-        <a class="boton boton-secundario" href="../configuracion/"><span data-icono="ajustes" data-tamano="18"></span>Editar perfil</a>
+        <a class="boton boton-secundario" href="../configuracion/">Editar perfil</a>
         <a class="boton" href="../crear/"><span data-icono="crear" data-tamano="18"></span>Publicar</a>
       </div>
 
@@ -55,7 +55,7 @@
     </section>
 
     <section id="perfil-contenido" hidden>
-      <h3 class="perfil-pestana"><span data-icono="grilla" data-tamano="18"></span>Publicaciones</h3>
+      <h3 class="perfil-pestana">Publicaciones</h3>
       <div id="rejilla" class="rejilla"></div>
     </section>
   </main>

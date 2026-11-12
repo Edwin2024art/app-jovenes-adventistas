@@ -7,7 +7,7 @@
   <title>Panel de administrador | Conecta JA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../compartido/app.css">
   <link rel="stylesheet" href="administrador.css">
 </head>
@@ -28,6 +28,7 @@
     <div class="pestanas" role="tablist">
       <button type="button" class="pestana activa" data-seccion="resumen"><span data-icono="usuarios" data-tamano="18"></span>Usuarios</button>
       <button type="button" class="pestana" data-seccion="noticias"><span data-icono="megafono" data-tamano="18"></span>Noticias</button>
+      <button type="button" class="pestana" data-seccion="eventos"><span data-icono="calendario" data-tamano="18"></span>Eventos</button>
       <button type="button" class="pestana" data-seccion="versiculo"><span data-icono="biblia" data-tamano="18"></span>Versículo</button>
       <button type="button" class="pestana" data-seccion="reportes"><span data-icono="bandera" data-tamano="18"></span>Reportes<span id="insignia-reportes" class="insignia" hidden></span></button>
     </div>
@@ -100,6 +101,58 @@
 
       <h2 class="titulo-seccion"><span data-icono="megafono" data-tamano="18"></span>Noticias publicadas</h2>
       <div id="lista-noticias" class="lista-admin"></div>
+    </section>
+
+    <section data-panel="eventos" hidden>
+      <form id="form-evento" class="tarjeta" novalidate>
+        <h2>Crear evento</h2>
+        <p class="texto-suave">Sale en Inicio, en Eventos y le llega como notificación a todos.</p>
+
+        <div class="campo-grupo separado">
+          <label for="evento-titulo">Nombre del evento</label>
+          <input type="text" id="evento-titulo" maxlength="150" placeholder="Ej: Campamento juvenil 2026">
+        </div>
+
+        <div class="campo-grupo">
+          <label for="evento-descripcion">Descripción</label>
+          <textarea id="evento-descripcion" rows="4" maxlength="2000" placeholder="Qué se va a hacer, qué llevar, a quién está dirigido"></textarea>
+        </div>
+
+        <div class="fila-campos fila-tres">
+          <div class="campo-grupo">
+            <label for="evento-fecha">Fecha</label>
+            <input type="date" id="evento-fecha">
+          </div>
+          <div class="campo-grupo">
+            <label for="evento-hora">Hora</label>
+            <input type="time" id="evento-hora" value="09:00">
+          </div>
+          <div class="campo-grupo">
+            <label for="evento-categoria">Categoría</label>
+            <select id="evento-categoria"></select>
+          </div>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="evento-ubicacion">Lugar</label>
+          <input type="text" id="evento-ubicacion" maxlength="200" placeholder="Ej: Iglesia Central, Santo Domingo">
+        </div>
+
+        <div class="campo-grupo">
+          <span class="etiqueta-campo">Imagen (opcional)</span>
+          <label class="elegir-imagen" for="evento-imagen">
+            <span data-icono="imagen" data-tamano="20"></span>
+            <span id="evento-imagen-nombre">Elegir imagen · JPG, PNG o WEBP · hasta 5 MB</span>
+          </label>
+          <input type="file" id="evento-imagen" accept="image/jpeg,image/png,image/webp" hidden>
+          <img id="evento-previa" class="noticia-previa" alt="" hidden>
+        </div>
+
+        <button type="submit" id="evento-publicar" class="boton boton-completo">Crear evento</button>
+      </form>
+
+      <h2 class="titulo-seccion">Próximos eventos</h2>
+      <div id="lista-eventos" class="lista-admin"></div>
     </section>
 
     <section data-panel="versiculo" hidden>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F6F3">
+  <title>Eventos | Conecta JA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../compartido/app.css">
+  <link rel="stylesheet" href="eventos.css">
+</head>
+<body class="cargando">
+  <header class="cabecera">
+    <a id="eventos-volver" class="boton-redondo" href="../inicio/" aria-label="Volver" data-icono="atras"></a>
+    <h1 class="cabecera-titulo">Eventos</h1>
+    <div class="cabecera-acciones">
+      <a class="boton-redondo" href="../notificaciones/" aria-label="Notificaciones" data-icono="campana">
+        <span class="insignia" data-insignia="notificaciones" hidden></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <div class="eventos-busqueda">
+      <span class="eventos-busqueda-icono" data-icono="buscar" data-tamano="19"></span>
+      <input type="search" id="buscador" placeholder="Buscar por nombre o lugar" autocomplete="off" aria-label="Buscar eventos">
+    </div>
+
+    <div class="pestanas eventos-cuando" role="tablist" aria-label="Cuándo">
+      <button type="button" class="pestana activa" data-cuando="proximos" role="tab" aria-selected="true">Próximos</button>
+      <button type="button" class="pestana" data-cuando="pasados" role="tab" aria-selected="false">Pasados</button>
+    </div>
+
+    <div id="categorias" class="eventos-chips" role="group" aria-label="Categoría"></div>
+
+    <div class="eventos-fecha-fila">
+      <label for="fecha">Fecha</label>
+      <input type="date" id="fecha">
+      <button type="button" id="limpiar" class="boton boton-secundario boton-pequeno" hidden>Limpiar filtros</button>
+    </div>
+
+    <p id="estado" class="eventos-estado"></p>
+    <div id="lista" class="eventos-lista">
+      <div class="cargador"></div>
+    </div>
+  </main>
+
+  <script type="module" src="eventos.js"></script>
+</body>
+</html>

@@ -7,14 +7,14 @@
   <title>Buscar | Conecta JA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../compartido/app.css">
   <link rel="stylesheet" href="buscar.css">
 </head>
 <body class="cargando">
   <header class="cabecera">
     <a class="cabecera-logo" href="../inicio/">
-      <span class="logo" data-icono="usuarios" data-tamano="19"></span>
+      <span class="logo" data-icono="perfil" data-tamano="19"></span>
     </a>
     <h1 class="cabecera-titulo">Buscar</h1>
     <div class="cabecera-acciones">
@@ -27,15 +27,12 @@
   <main class="contenido">
     <div class="caja-busqueda">
       <span class="caja-busqueda-icono" data-icono="buscar" data-tamano="20"></span>
-      <input type="search" id="buscador" placeholder="Buscar por nombre o @usuario..." autocomplete="off" enterkeyhint="search">
+      <input type="search" id="buscador" placeholder="Buscar por nombre o @usuario" autocomplete="off" enterkeyhint="search" aria-label="Buscar">
     </div>
 
-    
-    <div class="filtro-busqueda-container" style="margin-top: 12px; margin-bottom: 12px;">
-      <select id="tipo-filtro" class="input-filtro" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--borde-color, #ccc);">
-        <option value="usuarios">Usuarios</option>
-        <option value="eventos">Eventos</option>
-      </select>
+    <div class="pestanas buscar-tipo" role="tablist" aria-label="Qué buscar">
+      <button type="button" class="pestana activa" data-tipo="personas" role="tab" aria-selected="true"><span data-icono="usuarios" data-tamano="18"></span>Personas</button>
+      <button type="button" class="pestana" data-tipo="eventos" role="tab" aria-selected="false"><span data-icono="calendario" data-tamano="18"></span>Eventos</button>
     </div>
 
     <p id="estado-busqueda" class="estado-busqueda">Encuentra a otros miembros por su nombre o usuario, síguelos y conversa con ellos.</p>

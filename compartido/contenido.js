@@ -100,7 +100,8 @@ export function dialogo({ titulo, mensaje = "", contenido = null, aceptar = "Ace
     si.className = "boton" + (peligro ? " boton-peligro" : "");
     si.textContent = aceptar;
 
-    botones.append(no, si);
+    if (cancelar) botones.append(no);
+    botones.append(si);
     d.appendChild(botones);
     document.body.appendChild(d);
 
@@ -271,41 +272,4 @@ export function versiculoDeRespaldo(fecha = new Date()) {
 export function hoyLocal() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-/* ==========================================================================
-   MÓDULO DE EVENTOS (HU-15)
-   ========================================================================== */
-
-/**
- * Obtener eventos con filtros aplicados (Nombre, Categoría, Fecha)
- */
-export async function obtenerEventos({ texto = '', categoria = '', fecha = '' } = {}) {
-  let query = supabase
-    .from('eventos')
-    .select('*')
-    .order('fecha_inicio', { ascending: true });
-
-  if (texto.trim() !== '') {
-    query = query.or(`titulo.ilike.%${texto}%,descripcion.ilike.%${texto}%,ubicacion.ilike.%${texto}%`);
-  }
-
-  if (categoria && categoria !== 'todas') {
-    query = query.eq('categoria', categoria);
-  }
-
-  if (fecha) {
-    const fechaInicioDia = `${fecha}T00:00:00.000Z`;
-    const fechaFinDia = `${fecha}T23:59:59.999Z`;
-    query = query.gte('fecha_inicio', fechaInicioDia).lte('fecha_inicio', fechaFinDia);
-  }
-
-  const { data, error } = await query;
-
-  if (error) {
-    console.error('Error al obtener eventos:', error.message);
-    return [];
-  }
-
-  return data ?? [];
 }

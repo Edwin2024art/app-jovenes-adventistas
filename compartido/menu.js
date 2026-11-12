@@ -8,7 +8,8 @@ const ENLACES = [
   { id: "videos", texto: "Videos", icono: "videos", ruta: RUTAS.videos },
   { id: "comunidades", texto: "Comunidad", icono: "comunidad", ruta: RUTAS.comunidades },
   { id: "buscar", texto: "Buscar", icono: "buscar", ruta: RUTAS.buscar },
-  { id: "notificaciones", texto: "Notificaciones", icono: "campana", ruta: RUTAS.notificaciones, escritorio: true, insignia: true },
+  { id: "chat", texto: "Mensajes", icono: "mensaje", ruta: RUTAS.chat, escritorio: true, insignia: "mensajes" },
+  { id: "notificaciones", texto: "Notificaciones", icono: "campana", ruta: RUTAS.notificaciones, escritorio: true, insignia: "notificaciones" },
   { id: "perfil", texto: "Perfil", icono: "perfil", ruta: RUTAS.perfil },
 ];
 
@@ -25,7 +26,7 @@ export function montarMenu(perfil, activo) {
   const marca = document.createElement("a");
   marca.className = "menu-marca";
   marca.href = RUTAS.inicio;
-  marca.innerHTML = `<span class="logo">${icono("usuarios", 21)}</span><strong>Conecta JA</strong>`;
+  marca.innerHTML = `<span class="logo">${icono("perfil", 20)}</span><strong>Conecta JA</strong>`;
   nav.appendChild(marca);
 
   const lista = document.createElement("ul");
@@ -50,22 +51,24 @@ export function montarMenu(perfil, activo) {
     if (e.insignia) {
       const badge = document.createElement("span");
       badge.className = "insignia";
-      badge.dataset.insignia = "notificaciones";
+      badge.dataset.insignia = e.insignia;
       badge.hidden = true;
       caja.appendChild(badge);
     }
 
     if (e.id === "perfil" && perfil) {
-      caja.classList.add("menu-avatar");
-      caja.innerHTML = "";
+      const foto = document.createElement("span");
+      foto.className = "menu-avatar";
       if (perfil.avatar_url) {
         const img = document.createElement("img");
         img.src = perfil.avatar_url;
         img.alt = "";
-        caja.appendChild(img);
+        foto.appendChild(img);
       } else {
-        caja.textContent = iniciales(perfil.nombre);
+        foto.textContent = iniciales(perfil.nombre);
       }
+      caja.innerHTML = "";
+      caja.appendChild(foto);
     }
 
     const texto = document.createElement("span");
@@ -99,6 +102,7 @@ export function montarMenu(perfil, activo) {
   }
 
   document.body.appendChild(nav);
+  if (activo !== "chat") agregarBotonMensajes();
   pintarIconos();
 
   if (perfil) {
@@ -111,14 +115,40 @@ export function montarMenu(perfil, activo) {
   }
 }
 
-export async function actualizarInsignia() {
-  const { count } = await supabase
-    .from("notificaciones")
-    .select("id", { count: "exact", head: true })
-    .eq("leida", false);
+function agregarBotonMensajes() {
+  document.querySelectorAll(".cabecera-acciones").forEach((zona) => {
+    if (zona.querySelector("[data-mensajes]")) return;
 
-  document.querySelectorAll('[data-insignia="notificaciones"]').forEach((el) => {
-    el.textContent = count > 9 ? "9+" : String(count ?? 0);
-    el.hidden = !count;
+    const enlace = document.createElement("a");
+    enlace.className = "boton-redondo boton-mensajes";
+    enlace.href = RUTAS.chat;
+    enlace.dataset.mensajes = "";
+    enlace.setAttribute("aria-label", "Mensajes");
+    enlace.innerHTML = icono("mensaje", 21);
+
+    const badge = document.createElement("span");
+    badge.className = "insignia";
+    badge.dataset.insignia = "mensajes";
+    badge.hidden = true;
+    enlace.appendChild(badge);
+
+    zona.prepend(enlace);
   });
+}
+
+function pintarInsignia(nombre, total) {
+  document.querySelectorAll(`[data-insignia="${nombre}"]`).forEach((el) => {
+    el.textContent = total > 9 ? "9+" : String(total ?? 0);
+    el.hidden = !total;
+  });
+}
+
+export async function actualizarInsignia() {
+  const [notificaciones, mensajes] = await Promise.all([
+    supabase.from("notificaciones").select("id", { count: "exact", head: true }).eq("leida", false),
+    supabase.rpc("mensajes_no_leidos"),
+  ]);
+
+  pintarInsignia("notificaciones", notificaciones.count);
+  pintarInsignia("mensajes", mensajes.error ? 0 : Number(mensajes.data));
 }

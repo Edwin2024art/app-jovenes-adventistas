@@ -368,6 +368,10 @@ td select {
 }
 
 @media (min-width: 640px) {
+  .fila-campos.fila-tres {
+    grid-template-columns: 1fr 140px 180px;
+  }
+
   .estadisticas {
     grid-template-columns: repeat(4, 1fr);
   }

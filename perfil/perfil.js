@@ -20,7 +20,6 @@ if (yo) {
   montarMenu(yo, esYo ? "perfil" : "buscar");
 
   $("perfil-atras").hidden = esYo;
-  $("perfil-logo").hidden = !esYo;
   if (!esYo && history.length > 1) {
     $("perfil-atras").addEventListener("click", (e) => {
       e.preventDefault();
@@ -57,7 +56,6 @@ if (yo) {
     $("n-publicaciones").textContent = numeroCorto(Number(datos.total_publicaciones));
     $("n-seguidores").textContent = numeroCorto(Number(datos.total_seguidores));
     $("n-siguiendo").textContent = numeroCorto(Number(datos.total_siguiendo));
-    $("n-me-gusta").textContent = numeroCorto(Number(datos.total_me_gusta));
 
     if (datos.descripcion) {
       $("perfil-descripcion").textContent = datos.descripcion;

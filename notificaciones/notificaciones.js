@@ -1,13 +1,22 @@
 import { supabase } from "../compartido/supabase.js";
-import { protegerPagina, RUTAS } from "../compartido/sesion.js";
+import { protegerPagina, rutaSegunRol, RUTAS } from "../compartido/sesion.js";
 import { montarMenu, actualizarInsignia } from "../compartido/menu.js";
 import { icono } from "../compartido/iconos.js";
-import { crearAvatar, tiempoRelativo } from "../compartido/contenido.js";
+import { crearAvatar, tiempoRelativo, cambiarSeguir, nota } from "../compartido/contenido.js";
 
 const perfil = await protegerPagina();
 
 if (perfil) {
   montarMenu(perfil, "notificaciones");
+
+  const volver = document.getElementById("notif-volver");
+  volver.href = rutaSegunRol(perfil.rol);
+  if (history.length > 1) {
+    volver.addEventListener("click", (e) => {
+      e.preventDefault();
+      history.back();
+    });
+  }
 
   const lista = document.getElementById("lista");
   const { data, error } = await supabase.rpc("mis_notificaciones");
@@ -15,31 +24,47 @@ if (perfil) {
   lista.innerHTML = "";
 
   if (error || !data?.length) {
-    const li = document.createElement("li");
-    li.className = "vacio-estado tarjeta";
-    li.innerHTML = `<div class="vacio-icono">${icono("campana", 30)}</div>`;
+    const div = document.createElement("div");
+    div.className = "vacio-estado tarjeta";
+    div.innerHTML = `<div class="vacio-icono">${icono("campana", 30)}</div>`;
     const h = document.createElement("h3");
     h.textContent = error ? "No se pudieron cargar" : "Todo al día";
     const p = document.createElement("p");
     p.textContent = error ? "Revisa tu conexión e intenta de nuevo." : "Aquí vas a ver cuando alguien te siga, le dé me gusta a lo que publicas o haya una noticia nueva.";
-    li.append(h, p);
-    lista.appendChild(li);
+    div.append(h, p);
+    lista.appendChild(div);
   } else {
+    const seguidos = await obtenerSeguidos(data);
     let grupoActual = "";
+    let ul = null;
+
     data.forEach((n) => {
       const grupo = nombreGrupo(n.creado_en);
       if (grupo !== grupoActual) {
         grupoActual = grupo;
-        const t = document.createElement("li");
+        const t = document.createElement("h2");
         t.className = "grupo-titulo";
         t.textContent = grupo;
-        lista.appendChild(t);
+        ul = document.createElement("ul");
+        ul.className = "grupo";
+        lista.append(t, ul);
       }
-      lista.appendChild(crearNotificacion(n));
+      ul.appendChild(crearNotificacion(n, seguidos));
     });
 
     await supabase.from("notificaciones").update({ leida: true }).eq("usuario_id", perfil.id).eq("leida", false);
     actualizarInsignia();
+  }
+
+  async function obtenerSeguidos(lista) {
+    const ids = [...new Set(lista.filter((n) => n.tipo === "seguir" && n.actor_id).map((n) => n.actor_id))];
+    if (!ids.length) return new Set();
+    const { data: filas } = await supabase
+      .from("seguidores")
+      .select("seguido_id")
+      .eq("seguidor_id", perfil.id)
+      .in("seguido_id", ids);
+    return new Set((filas ?? []).map((f) => f.seguido_id));
   }
 
   function nombreGrupo(fecha) {
@@ -49,7 +74,7 @@ if (perfil) {
     return "Antes";
   }
 
-  function crearNotificacion(n) {
+  function crearNotificacion(n, seguidos) {
     const li = document.createElement("li");
     const destino = enlaceDe(n);
     const caja = document.createElement(destino ? "a" : "div");
@@ -63,12 +88,13 @@ if (perfil) {
       iconoCaja.appendChild(crearAvatar({ nombre: n.actor_nombre, avatar_url: n.actor_avatar }));
       const marca = document.createElement("span");
       marca.className = `notif-marca ${n.tipo}`;
-      marca.innerHTML = icono(n.tipo === "seguir" ? "usuarioMas" : "corazon", 12);
+      marca.innerHTML = icono(n.tipo === "seguir" ? "crear" : "corazon", 11);
       iconoCaja.appendChild(marca);
     } else {
       const s = document.createElement("span");
       s.className = `notif-sistema ${n.tipo}`;
-      s.innerHTML = icono(n.tipo === "noticia" ? "megafono" : n.tipo === "reporte" ? "bandera" : "escudo", 22);
+      const iconos = { noticia: "megafono", evento: "calendario", reporte: "bandera" };
+      s.innerHTML = icono(iconos[n.tipo] ?? "escudo", 21);
       iconoCaja.appendChild(s);
     }
 
@@ -86,11 +112,14 @@ if (perfil) {
     } else if (n.tipo === "noticia") {
       fuerte.textContent = "Nueva noticia: ";
       resto.textContent = n.noticia_titulo ?? "Hay un anuncio nuevo.";
+    } else if (n.tipo === "evento") {
+      fuerte.textContent = "Nuevo evento: ";
+      resto.textContent = n.evento_titulo ?? "Hay una actividad nueva.";
     } else if (n.tipo === "reporte") {
       fuerte.textContent = "Nuevo reporte";
       resto.textContent = " de contenido para revisar.";
     } else {
-      fuerte.textContent = "Una de tus publicaciones fue eliminada";
+      fuerte.textContent = "Una de tus publicaciones fue retirada";
       resto.textContent = " porque no cumplía las normas de la comunidad.";
     }
 
@@ -101,7 +130,9 @@ if (perfil) {
 
     caja.append(iconoCaja, texto);
 
-    if (n.publicacion_url && n.tipo !== "reporte") {
+    if (n.tipo === "seguir" && n.actor_id) {
+      caja.appendChild(botonSeguir(n.actor_id, seguidos.has(n.actor_id)));
+    } else if (n.publicacion_url && n.tipo !== "reporte") {
       const mini = document.createElement("span");
       mini.className = "notif-miniatura";
       if (n.publicacion_tipo === "video") {
@@ -128,10 +159,40 @@ if (perfil) {
     return li;
   }
 
+  function botonSeguir(actorId, yaSigo) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "boton boton-pequeno notif-seguir";
+    let sigo = yaSigo;
+
+    const pintar = () => {
+      b.textContent = sigo ? "Siguiendo" : "Seguir";
+      b.classList.toggle("siguiendo", sigo);
+    };
+    pintar();
+
+    b.addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      sigo = !sigo;
+      pintar();
+      try {
+        await cambiarSeguir(actorId, perfil.id, sigo);
+      } catch {
+        sigo = !sigo;
+        pintar();
+        nota("No se pudo completar. Intenta de nuevo.", "error");
+      }
+    });
+
+    return b;
+  }
+
   function enlaceDe(n) {
     if (n.tipo === "seguir" && n.actor_id) return `${RUTAS.perfil}?u=${encodeURIComponent(n.actor_id)}`;
     if (n.tipo === "me_gusta" && n.publicacion_id) return `${RUTAS.videos}?autor=${encodeURIComponent(perfil.id)}&p=${encodeURIComponent(n.publicacion_id)}`;
     if (n.tipo === "noticia" && n.noticia_id) return `${RUTAS.inicio}#noticia-${n.noticia_id}`;
+    if (n.tipo === "evento" && n.evento_id) return `${RUTAS.eventos}?id=${encodeURIComponent(n.evento_id)}`;
     if (n.tipo === "reporte") return `${RUTAS.administrador}#reportes`;
     return null;
   }

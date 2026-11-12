@@ -12,24 +12,28 @@ login/                      Iniciar sesión, crear cuenta, recuperar y cambiar c
 inicio/                     Noticias y versículo del día (el admin entra directo a su panel)
 videos/                     Videos y fotos estilo TikTok (Para ti / Siguiendo)
 comunidades/                Comunidades (pendiente, la desarrolla otro integrante)
+eventos/                    Eventos: buscar, filtrar por categoría y fecha, ver detalles
+chat/                       Mensajes privados entre jóvenes (en tiempo real)
 crear/                      Publicar video o foto (se entra desde el perfil)
 buscar/                     Buscador de jóvenes
 perfil/                     Mi perfil y el perfil de los demás (seguir, publicaciones)
 notificaciones/             Me gusta, seguidores, noticias nuevas y avisos
 configuracion/              Editar perfil, cuenta y privacidad
-administrador/              Usuarios, noticias, versículo del día y reportes
+administrador/              Usuarios, noticias, eventos, versículo del día y reportes
 compartido/
   config.js                 URL y anon key de Supabase
   supabase.js               Cliente de Supabase
   sesion.js                 Sesión, roles, rutas y errores
   privacidad.js             Preferencias de privacidad y estado activo
   contenido.js              Publicaciones, me gusta, seguir, reportes y utilidades
+  eventos.js                Consultas y tarjetas de eventos (Inicio, Eventos, Buscar, Admin)
   menu.js                   Menú de la app (abajo en el teléfono, lateral en la computadora)
   iconos.js                 Íconos de toda la app
   app.css                   Diseño compartido de todas las páginas
 supabase/
   esquema.sql               Perfiles, roles y seguridad
-  contenido.sql             Publicaciones, me gusta, seguidores, noticias, versículos, reportes y notificaciones
+  contenido.sql             Publicaciones, me gusta, seguidores, noticias, versículos, eventos, reportes y notificaciones
+  mensajes.sql              Chat: mensajes, conversaciones, no leídos y tiempo real
 ```
 
 ## Base de datos
@@ -39,6 +43,7 @@ Corre en el SQL Editor de Supabase, en este orden:
 1. `supabase/esquema.sql`
 2. El SQL de privacidad (tabla `privacidad` y funciones `buscar_perfiles`, `obtener_perfil_visible`, `permite_visto`, `registrar_actividad`)
 3. `supabase/contenido.sql`
+4. `supabase/mensajes.sql`
 
 `contenido.sql` también crea los buckets `publicaciones` (videos hasta 50 MB y fotos) y `noticias` (imágenes de hasta 5 MB). Se puede correr más de una vez sin romper nada.
 

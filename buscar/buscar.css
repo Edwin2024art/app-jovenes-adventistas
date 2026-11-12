@@ -13,33 +13,44 @@
 }
 
 .caja-busqueda input {
-  height: 54px;
+  height: 52px;
   padding-left: 48px;
-  border-radius: 16px;
+  border-radius: 999px;
   font-size: 16px;
-  box-shadow: var(--sombra-suave);
+}
+
+.buscar-tipo {
+  max-width: 340px;
+  margin-bottom: 4px;
 }
 
 .estado-busqueda {
   font-size: 13.5px;
   color: var(--texto-suave);
-  margin: 0 4px 12px;
+  margin: 12px 4px 12px;
 }
 
 .lista-usuarios {
   list-style: none;
-  display: grid;
-  gap: 10px;
+  border-radius: var(--radio);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  overflow: hidden;
+}
+
+.lista-usuarios:empty {
+  display: none;
 }
 
 .tarjeta-usuario {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
-  border-radius: var(--radio);
-  background: var(--superficie);
-  box-shadow: var(--sombra-suave);
+  padding: 12px 16px;
+}
+
+.tarjeta-usuario + .tarjeta-usuario {
+  border-top: 1px solid #EEF0EC;
 }
 
 .tarjeta-usuario-enlace {

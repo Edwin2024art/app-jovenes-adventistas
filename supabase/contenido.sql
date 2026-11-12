@@ -69,22 +69,6 @@ create table if not exists public.reportes (
 create unique index if not exists reportes_unico_pendiente on public.reportes (publicacion_id, reportado_por) where estado = 'pendiente';
 create index if not exists reportes_estado_idx on public.reportes (estado, creado_en desc);
 
-create table if not exists public.notificaciones (
-  id uuid primary key default gen_random_uuid(),
-  usuario_id uuid not null references public.perfiles(id) on delete cascade,
-  actor_id uuid references public.perfiles(id) on delete cascade,
-  tipo text not null check (tipo in ('seguir', 'me_gusta', 'noticia', 'reporte', 'contenido_eliminado')),
-  publicacion_id uuid references public.publicaciones(id) on delete cascade,
-  noticia_id uuid references public.noticias(id) on delete cascade,
-  leida boolean not null default false,
-  creado_en timestamptz not null default now()
-);
-
-create index if not exists notificaciones_usuario_idx on public.notificaciones (usuario_id, creado_en desc);
-
--- ==========================================================================
--- NUEVA TABLA: EVENTOS (HU-15)
--- ==========================================================================
 create table if not exists public.eventos (
   id uuid primary key default gen_random_uuid(),
   titulo text not null check (char_length(titulo) between 3 and 150),
@@ -101,23 +85,31 @@ create table if not exists public.eventos (
 create index if not exists eventos_fecha_idx on public.eventos (fecha_inicio asc);
 create index if not exists eventos_categoria_idx on public.eventos (categoria);
 
--- Habilitar RLS y políticas para eventos
-alter table public.eventos enable row level security;
+create table if not exists public.notificaciones (
+  id uuid primary key default gen_random_uuid(),
+  usuario_id uuid not null references public.perfiles(id) on delete cascade,
+  actor_id uuid references public.perfiles(id) on delete cascade,
+  tipo text not null,
+  publicacion_id uuid references public.publicaciones(id) on delete cascade,
+  noticia_id uuid references public.noticias(id) on delete cascade,
+  evento_id uuid references public.eventos(id) on delete cascade,
+  leida boolean not null default false,
+  creado_en timestamptz not null default now()
+);
 
-drop policy if exists "Ver eventos" on public.eventos;
-create policy "Ver eventos" on public.eventos
-for select to authenticated using (true);
+alter table public.notificaciones add column if not exists evento_id uuid references public.eventos(id) on delete cascade;
+alter table public.notificaciones drop constraint if exists notificaciones_tipo_check;
+alter table public.notificaciones add constraint notificaciones_tipo_check
+  check (tipo in ('seguir', 'me_gusta', 'noticia', 'reporte', 'contenido_eliminado', 'evento'));
 
-drop policy if exists "Admin gestiona eventos" on public.eventos;
-create policy "Admin gestiona eventos" on public.eventos
-for all to authenticated using (public.es_admin()) with check (public.es_admin());
--- ==========================================================================
+create index if not exists notificaciones_usuario_idx on public.notificaciones (usuario_id, creado_en desc);
 
 alter table public.publicaciones enable row level security;
 alter table public.me_gusta enable row level security;
 alter table public.seguidores enable row level security;
 alter table public.noticias enable row level security;
 alter table public.versiculos enable row level security;
+alter table public.eventos enable row level security;
 alter table public.reportes enable row level security;
 alter table public.notificaciones enable row level security;
 
@@ -175,6 +167,14 @@ for select to authenticated using (true);
 
 drop policy if exists "Admin gestiona versiculos" on public.versiculos;
 create policy "Admin gestiona versiculos" on public.versiculos
+for all to authenticated using (public.es_admin()) with check (public.es_admin());
+
+drop policy if exists "Ver eventos" on public.eventos;
+create policy "Ver eventos" on public.eventos
+for select to authenticated using (true);
+
+drop policy if exists "Admin gestiona eventos" on public.eventos;
+create policy "Admin gestiona eventos" on public.eventos
 for all to authenticated using (public.es_admin()) with check (public.es_admin());
 
 drop policy if exists "Crear reportes" on public.reportes;
@@ -305,7 +305,9 @@ as $$
     and auth.uid() is not null;
 $$;
 
-create or replace function public.mis_notificaciones()
+drop function if exists public.mis_notificaciones();
+
+create function public.mis_notificaciones()
 returns table (
   id uuid,
   tipo text,
@@ -319,7 +321,9 @@ returns table (
   publicacion_tipo text,
   publicacion_url text,
   noticia_id uuid,
-  noticia_titulo text
+  noticia_titulo text,
+  evento_id uuid,
+  evento_titulo text
 )
 language sql
 stable
@@ -339,11 +343,14 @@ as $$
     p.tipo,
     p.archivo_url,
     no.id,
-    no.titulo
+    no.titulo,
+    ev.id,
+    ev.titulo
   from public.notificaciones n
   left join public.perfiles a on a.id = n.actor_id
   left join public.publicaciones p on p.id = n.publicacion_id
   left join public.noticias no on no.id = n.noticia_id
+  left join public.eventos ev on ev.id = n.evento_id
   where n.usuario_id = auth.uid()
   order by n.creado_en desc
   limit 60;
@@ -598,6 +605,26 @@ drop trigger if exists al_publicar_noticia on public.noticias;
 create trigger al_publicar_noticia
 after insert on public.noticias
 for each row execute function public.notificar_noticia();
+
+create or replace function public.notificar_evento()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.notificaciones (usuario_id, actor_id, tipo, evento_id)
+  select pe.id, new.creado_por, 'evento', new.id
+  from public.perfiles pe
+  where pe.id is distinct from new.creado_por;
+  return new;
+end;
+$$;
+
+drop trigger if exists al_crear_evento on public.eventos;
+create trigger al_crear_evento
+after insert on public.eventos
+for each row execute function public.notificar_evento();
 
 grant execute on function public.foto_visible(uuid, text) to authenticated;
 grant execute on function public.feed_publicaciones(text, uuid, timestamptz, int) to authenticated;

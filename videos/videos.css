@@ -184,8 +184,8 @@ body.pagina-videos {
 }
 
 .accion-me-gusta.activo .icono {
-  fill: #ff3b5c;
-  stroke: #ff3b5c;
+  fill: #FF4D6A;
+  stroke: #FF4D6A;
   animation: latir 0.35s ease;
 }
 
@@ -218,7 +218,7 @@ body.pagina-videos {
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: #ff3b5c;
+  background: var(--acento);
   color: #fff;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   transition: background 0.2s, transform 0.2s;
@@ -239,7 +239,7 @@ body.pagina-videos {
   width: 110px;
   height: 110px;
   margin: -55px 0 0 -55px;
-  color: #ff3b5c;
+  color: #FF4D6A;
   pointer-events: none;
   animation: corazon 0.9s ease forwards;
 }
@@ -247,7 +247,7 @@ body.pagina-videos {
 .corazon-grande .icono {
   width: 100%;
   height: 100%;
-  fill: #ff3b5c;
+  fill: #FF4D6A;
   filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.4));
 }
 
@@ -295,10 +295,10 @@ body.pagina-videos {
 
 .feed-pestana {
   position: relative;
-  padding: 8px 2px;
+  padding: 10px 2px;
   border: 0;
   background: none;
-  color: rgba(255, 255, 255, 0.65);
+  color: #B9C7C0;
   font-size: 16.5px;
   font-weight: 700;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
@@ -306,13 +306,14 @@ body.pagina-videos {
 
 .feed-pestana.activa {
   color: #fff;
+  font-weight: 800;
 }
 
 .feed-pestana.activa::after {
   content: "";
   position: absolute;
-  left: 25%;
-  right: 25%;
+  left: 0;
+  right: 0;
   bottom: 0;
   height: 3px;
   border-radius: 3px;
@@ -334,7 +335,7 @@ body.pagina-videos {
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.3);
+  background: #14201B;
   color: #fff;
 }
 

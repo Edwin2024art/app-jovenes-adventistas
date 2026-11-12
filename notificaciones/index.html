@@ -3,26 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#028859">
+  <meta name="theme-color" content="#F5F6F3">
   <title>Notificaciones | Conecta JA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../compartido/app.css">
   <link rel="stylesheet" href="notificaciones.css">
 </head>
 <body class="cargando">
   <header class="cabecera">
-    <a class="cabecera-logo" href="../inicio/">
-      <span class="logo" data-icono="usuarios" data-tamano="19"></span>
-    </a>
+    <a id="notif-volver" class="boton-redondo" href="../inicio/" aria-label="Volver" data-icono="atras"></a>
     <h1 class="cabecera-titulo">Notificaciones</h1>
   </header>
 
-  <main class="contenido">
-    <ul id="lista" class="lista-notificaciones">
-      <li class="cargador"></li>
-    </ul>
+  <main id="lista" class="contenido">
+    <div class="cargador"></div>
   </main>
 
   <script type="module" src="notificaciones.js"></script>

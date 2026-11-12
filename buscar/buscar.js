@@ -2,7 +2,7 @@ import { protegerPagina, iniciales, limpiarBusqueda, RUTAS } from "../compartido
 import { buscarPerfiles, textoActividad } from "../compartido/privacidad.js";
 import { montarMenu } from "../compartido/menu.js";
 import { icono } from "../compartido/iconos.js";
-import { supabase } from "../compartido/supabase.js"; // Aseguramos la importación de supabase por si acaso
+import { obtenerEventos, cajaFecha, enlaceEvento, fechaLarga } from "../compartido/eventos.js";
 
 const perfil = await protegerPagina();
 
@@ -12,51 +12,72 @@ if (perfil) {
   const buscador = document.getElementById("buscador");
   const resultados = document.getElementById("resultados");
   const estado = document.getElementById("estado-busqueda");
-  const tipoFiltro = document.getElementById("tipo-filtro"); // Selector de usuarios/eventos
   let temporizador;
+  let tipo = new URLSearchParams(location.search).get("tipo") === "eventos" ? "eventos" : "personas";
+  let peticion = 0;
+
+  const AYUDA = {
+    personas: "Encuentra a otros miembros por su nombre o usuario, síguelos y conversa con ellos.",
+    eventos: "Busca actividades por nombre, lugar o descripción.",
+  };
+
+  document.querySelectorAll("[data-tipo]").forEach((b) =>
+    b.addEventListener("click", () => cambiarTipo(b.dataset.tipo))
+  );
+  cambiarTipo(tipo, false);
+
+  function cambiarTipo(nuevo, relanzar = true) {
+    tipo = nuevo;
+    document.querySelectorAll("[data-tipo]").forEach((x) => {
+      x.classList.toggle("activa", x.dataset.tipo === tipo);
+      x.setAttribute("aria-selected", String(x.dataset.tipo === tipo));
+    });
+    buscador.placeholder = tipo === "eventos" ? "Buscar eventos por nombre o lugar" : "Buscar por nombre o @usuario";
+    if (relanzar) buscar(buscador.value);
+  }
 
   const inicial = new URLSearchParams(location.search).get("q");
   if (inicial) {
     buscador.value = inicial;
-    ejecutarBusqueda(inicial);
+    buscar(inicial);
   } else {
     buscador.focus();
   }
 
   buscador.addEventListener("input", () => {
     clearTimeout(temporizador);
-    temporizador = setTimeout(() => ejecutarBusqueda(buscador.value), 300);
+    temporizador = setTimeout(() => buscar(buscador.value), 300);
   });
 
-  // Si cambia el tipo de filtro, relanzamos la búsqueda si ya hay texto
-  if (tipoFiltro) {
-    tipoFiltro.addEventListener("change", () => {
-      if (buscador.value.trim().length >= 2) {
-        ejecutarBusqueda(buscador.value);
-      }
-    });
-  }
-
-  async function ejecutarBusqueda(texto) {
+  async function buscar(texto) {
+    const numero = ++peticion;
     const termino = limpiarBusqueda(texto);
     resultados.innerHTML = "";
 
     if (termino.length < 2) {
-      estado.textContent = "Escribe al menos 2 letras para buscar.";
+      estado.textContent = termino.length ? "Escribe al menos 2 letras para buscar." : AYUDA[tipo];
       return;
     }
 
-    const tipoSeleccionado = tipoFiltro ? tipoFiltro.value : "usuarios";
+    estado.textContent = "Buscando...";
 
-    if (tipoSeleccionado === "eventos") {
-      await buscarEventos(termino);
-    } else {
-      await buscarUsuarios(termino);
+    if (tipo === "eventos") {
+      let eventos;
+      try {
+        eventos = await obtenerEventos({ texto: termino, cuando: "todos", limite: 30 });
+      } catch {
+        if (numero === peticion) estado.textContent = "No se pudo buscar. Intenta de nuevo.";
+        return;
+      }
+      if (numero !== peticion) return;
+      if (!eventos.length) {
+        estado.textContent = `No encontramos eventos con "${termino}".`;
+        return;
+      }
+      estado.textContent = `${eventos.length} evento${eventos.length === 1 ? "" : "s"}`;
+      eventos.forEach((e) => resultados.appendChild(tarjetaEvento(e)));
+      return;
     }
-  }
-
-  async function buscarUsuarios(termino) {
-    estado.textContent = "Buscando usuarios...";
 
     let data;
     try {
@@ -66,6 +87,7 @@ if (perfil) {
       return;
     }
 
+    if (numero !== peticion) return;
     data = data.filter((p) => p.id !== perfil.id);
 
     if (!data.length) {
@@ -75,32 +97,6 @@ if (perfil) {
 
     estado.textContent = `${data.length} resultado${data.length === 1 ? "" : "s"}`;
     data.forEach((p) => resultados.appendChild(tarjetaUsuario(p)));
-  }
-
-  async function buscarEventos(termino) {
-    estado.textContent = "Buscando eventos...";
-
-    try {
-      // Consulta a la tabla de eventos en Supabase (según tu esquema de la HU-15)
-      const { data, error } = await supabase
-        .from('eventos')
-        .select('*')
-        .ilike('titulo', `%${termino}%`);
-
-      if (error) throw error;
-
-      if (!data || !data.length) {
-        estado.textContent = `No encontramos eventos con "${termino}".`;
-        return;
-      }
-
-      estado.textContent = `${data.length} evento${data.length === 1 ? "" : "s"} encontrado${data.length === 1 ? "" : "s"}`;
-      data.forEach((e) => resultados.appendChild(tarjetaEvento(e)));
-
-    } catch (error) {
-      console.error("Error al buscar eventos:", error);
-      estado.textContent = "No se pudieron buscar los eventos. Intenta de nuevo.";
-    }
   }
 
   function tarjetaUsuario(p) {
@@ -152,20 +148,24 @@ if (perfil) {
 
   function tarjetaEvento(e) {
     const li = document.createElement("li");
-    li.className = "tarjeta-usuario"; // Reutilizamos la clase de tarjeta para mantener consistencia visual
+    li.className = "tarjeta-usuario";
+
+    const a = document.createElement("a");
+    a.className = "tarjeta-usuario-enlace";
+    a.href = enlaceEvento(e.id);
 
     const info = document.createElement("div");
     info.className = "info";
-    
     const titulo = document.createElement("strong");
-    titulo.textContent = e.titulo || "Evento sin título";
-    
-    const detalles = document.createElement("span");
-    detalles.textContent = `${e.fecha ? e.fecha : ''} ${e.ubicacion ? '- ' + e.ubicacion : ''}`;
-    
-    info.append(titulo, detalles);
-    li.append(info);
-    
+    titulo.textContent = e.titulo;
+    const cuando = document.createElement("span");
+    cuando.textContent = fechaLarga(e.fecha_inicio);
+    const lugar = document.createElement("span");
+    lugar.textContent = e.ubicacion;
+    info.append(titulo, cuando, lugar);
+
+    a.append(cajaFecha(e.fecha_inicio), info);
+    li.appendChild(a);
     return li;
   }
 }

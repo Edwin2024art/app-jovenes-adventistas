@@ -11,6 +11,7 @@ import {
   nota,
   hoyLocal,
 } from "../compartido/contenido.js";
+import { CATEGORIAS, fechaLarga } from "../compartido/eventos.js";
 
 const perfil = await protegerPagina("admin");
 
@@ -42,6 +43,7 @@ if (perfil) {
     if (nombre === "resumen" && !cargadas.has("resumen")) iniciarResumen();
     if (nombre === "noticias" && !cargadas.has("noticias")) iniciarNoticias();
     if (nombre === "versiculo" && !cargadas.has("versiculo")) iniciarVersiculo();
+    if (nombre === "eventos" && !cargadas.has("eventos")) iniciarEventos();
     if (nombre === "reportes") cargarReportes();
     cargadas.add(nombre);
   }
@@ -303,6 +305,147 @@ if (perfil) {
 
       botones.append(fijar, borrar);
       item.append(texto, botones);
+      lista.appendChild(item);
+    });
+  }
+
+  function iniciarEventos() {
+    const select = $("evento-categoria");
+    CATEGORIAS.forEach((c) => {
+      const o = document.createElement("option");
+      o.value = c;
+      o.textContent = c;
+      select.appendChild(o);
+    });
+    $("evento-fecha").min = hoyLocal();
+
+    const input = $("evento-imagen");
+    input.addEventListener("change", () => {
+      const f = input.files[0];
+      if (!f) return;
+      if (!TIPOS_FOTO[f.type] || f.size > 5 * 1024 * 1024) {
+        input.value = "";
+        nota("Usa una imagen JPG, PNG o WEBP de hasta 5 MB.", "error");
+        return;
+      }
+      $("evento-imagen-nombre").textContent = f.name;
+      $("evento-previa").src = URL.createObjectURL(f);
+      $("evento-previa").hidden = false;
+    });
+
+    $("form-evento").addEventListener("submit", crearEvento);
+    cargarEventos();
+  }
+
+  async function crearEvento(e) {
+    e.preventDefault();
+    const titulo = $("evento-titulo").value.trim();
+    const descripcion = $("evento-descripcion").value.trim();
+    const dia = $("evento-fecha").value;
+    const hora = $("evento-hora").value || "09:00";
+    const ubicacion = $("evento-ubicacion").value.trim();
+    const categoria = $("evento-categoria").value;
+    const archivo = $("evento-imagen").files[0];
+
+    if (titulo.length < 3) return nota("Escribe el nombre del evento (mínimo 3 letras).", "error");
+    if (!descripcion) return nota("Escribe la descripción del evento.", "error");
+    if (!dia) return nota("Elige la fecha del evento.", "error");
+    if (!ubicacion) return nota("Escribe el lugar del evento.", "error");
+
+    const [a, m, d] = dia.split("-").map(Number);
+    const [h, min] = hora.split(":").map(Number);
+    const fechaInicio = new Date(a, m - 1, d, h, min);
+
+    const boton = $("evento-publicar");
+    boton.disabled = true;
+    boton.textContent = "Creando…";
+
+    let imagen = null;
+    try {
+      if (archivo) imagen = await subirArchivo("noticias", "eventos", archivo, TIPOS_FOTO[archivo.type]);
+
+      const { error } = await supabase.from("eventos").insert({
+        titulo,
+        descripcion,
+        fecha_inicio: fechaInicio.toISOString(),
+        ubicacion,
+        categoria,
+        imagen_url: imagen?.url ?? null,
+        imagen_ruta: imagen?.ruta ?? null,
+        creado_por: perfil.id,
+      });
+      if (error) throw error;
+
+      $("form-evento").reset();
+      $("evento-hora").value = "09:00";
+      $("evento-previa").hidden = true;
+      $("evento-imagen-nombre").textContent = "Elegir imagen · JPG, PNG o WEBP · hasta 5 MB";
+      nota("Evento creado. Ya les llegó a todos.");
+      cargarEventos();
+    } catch {
+      if (imagen) await supabase.storage.from("noticias").remove([imagen.ruta]);
+      nota("No se pudo crear el evento.", "error");
+    } finally {
+      boton.disabled = false;
+      boton.textContent = "Crear evento";
+    }
+  }
+
+  async function cargarEventos() {
+    const lista = $("lista-eventos");
+    lista.innerHTML = '<div class="cargador"></div>';
+
+    const ayer = new Date();
+    ayer.setDate(ayer.getDate() - 1);
+
+    const { data, error } = await supabase
+      .from("eventos")
+      .select("id, titulo, fecha_inicio, ubicacion, categoria, imagen_url, imagen_ruta")
+      .gte("fecha_inicio", ayer.toISOString())
+      .order("fecha_inicio", { ascending: true })
+      .limit(50);
+
+    lista.innerHTML = "";
+    if (error || !data.length) {
+      lista.innerHTML = `<p class="vacio">${error ? "No se pudieron cargar." : "No hay eventos próximos. Crea el primero arriba."}</p>`;
+      return;
+    }
+
+    data.forEach((ev) => {
+      const item = document.createElement("div");
+      item.className = "item-admin";
+
+      if (ev.imagen_url) {
+        const img = document.createElement("img");
+        img.src = ev.imagen_url;
+        img.alt = "";
+        item.appendChild(img);
+      }
+
+      const texto = document.createElement("div");
+      texto.className = "item-admin-texto";
+      const t = document.createElement("strong");
+      t.textContent = ev.titulo;
+      const d = document.createElement("span");
+      d.textContent = `${fechaLarga(ev.fecha_inicio)} · ${ev.ubicacion} · ${ev.categoria}`;
+      texto.append(t, d);
+
+      const borrar = document.createElement("button");
+      borrar.type = "button";
+      borrar.className = "boton-icono peligro";
+      borrar.setAttribute("aria-label", "Eliminar evento");
+      borrar.innerHTML = icono("basura", 18);
+      borrar.addEventListener("click", async () => {
+        const ok = await dialogo({ titulo: "¿Eliminar evento?", mensaje: ev.titulo, aceptar: "Eliminar", peligro: true });
+        if (!ok) return;
+        const { error: err } = await supabase.from("eventos").delete().eq("id", ev.id);
+        if (err) return nota("No se pudo eliminar.", "error");
+        if (ev.imagen_ruta) await supabase.storage.from("noticias").remove([ev.imagen_ruta]);
+        nota("Evento eliminado.");
+        cargarEventos();
+      });
+
+      item.append(texto, borrar);
       lista.appendChild(item);
     });
   }

@@ -6,6 +6,7 @@ export const RUTAS = {
   inicio: new URL("../inicio/", import.meta.url).href,
   videos: new URL("../videos/", import.meta.url).href,
   comunidades: new URL("../comunidades/", import.meta.url).href,
+  eventos: new URL("../eventos/", import.meta.url).href,
   crear: new URL("../crear/", import.meta.url).href,
   buscar: new URL("../buscar/", import.meta.url).href,
   perfil: new URL("../perfil/", import.meta.url).href,

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F6F3">
+  <title>Mensajes | Conecta JA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../compartido/app.css">
+  <link rel="stylesheet" href="chat.css">
+</head>
+<body class="cargando">
+  <div class="chat" id="chat">
+    <section class="chat-lista" id="panel-lista" aria-label="Conversaciones">
+      <header class="chat-lista-cabecera">
+        <a class="cabecera-logo" href="../inicio/">
+          <span class="logo" data-icono="perfil" data-tamano="19"></span>
+        </a>
+        <h1 class="cabecera-titulo">Mensajes</h1>
+        <div class="cabecera-acciones">
+          <a class="boton-redondo" href="../buscar/" aria-label="Buscar a alguien para escribirle" data-icono="usuarioMas"></a>
+          <a class="boton-redondo" href="../notificaciones/" aria-label="Notificaciones" data-icono="campana">
+            <span class="insignia" data-insignia="notificaciones" hidden></span>
+          </a>
+        </div>
+      </header>
+
+      <div class="chat-filtro">
+        <span class="chat-filtro-icono" data-icono="buscar" data-tamano="18"></span>
+        <input type="search" id="filtro" placeholder="Buscar en tus conversaciones" autocomplete="off" aria-label="Buscar en tus conversaciones">
+      </div>
+
+      <ul id="conversaciones" class="conversaciones">
+        <li class="cargador"></li>
+      </ul>
+    </section>
+
+    <section class="chat-hilo" id="panel-hilo" aria-label="Conversación">
+      <div class="hilo-vacio" id="hilo-vacio">
+        <div class="vacio-icono" data-icono="mensaje" data-tamano="30"></div>
+        <h2>Tus mensajes</h2>
+        <p>Elige una conversación o busca a alguien para escribirle de forma privada.</p>
+        <a class="boton" href="../buscar/"><span data-icono="buscar" data-tamano="18"></span>Buscar jóvenes</a>
+      </div>
+
+      <div class="hilo" id="hilo" hidden>
+        <header class="hilo-cabecera">
+          <a class="boton-redondo hilo-atras" id="boton-atras" href="./" aria-label="Volver a mis conversaciones" data-icono="atras"></a>
+          <a class="hilo-persona" id="hilo-persona" href="../perfil/">
+            <span id="hilo-avatar"></span>
+            <span class="hilo-datos">
+              <strong id="hilo-nombre"></strong>
+              <span id="hilo-estado"></span>
+            </span>
+          </a>
+        </header>
+
+        <div class="hilo-mensajes" id="mensajes" role="log" aria-live="polite">
+          <button type="button" class="boton boton-secundario boton-pequeno hilo-anteriores" id="boton-anteriores" hidden>Ver mensajes anteriores</button>
+          <ul id="burbujas" class="burbujas"></ul>
+        </div>
+
+        <form class="redactor" id="redactor" autocomplete="off">
+          <div class="redactor-caja">
+            <textarea id="texto" rows="1" maxlength="2000" placeholder="Escribe un mensaje" aria-label="Escribe un mensaje" enterkeyhint="send"></textarea>
+            <span class="redactor-contador" id="contador" hidden></span>
+          </div>
+          <button type="submit" class="redactor-enviar" id="boton-enviar" aria-label="Enviar mensaje" disabled data-icono="enviar" data-tamano="22"></button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="chat.js"></script>
+</body>
+</html>
