@@ -30,7 +30,7 @@ if (perfil) {
     const h = document.createElement("h3");
     h.textContent = error ? "No se pudieron cargar" : "Todo al día";
     const p = document.createElement("p");
-    p.textContent = error ? "Revisa tu conexión e intenta de nuevo." : "Aquí vas a ver cuando alguien te siga, le dé me gusta a lo que publicas o haya una noticia nueva.";
+    p.textContent = error ? "Revisa tu conexión e intenta de nuevo." : "Aquí vas a ver el versículo del día, cuando alguien te siga, le dé me gusta a lo que publicas o haya noticias y eventos nuevos.";
     div.append(h, p);
     lista.appendChild(div);
   } else {
@@ -93,7 +93,7 @@ if (perfil) {
     } else {
       const s = document.createElement("span");
       s.className = `notif-sistema ${n.tipo}`;
-      const iconos = { noticia: "megafono", evento: "calendario", reporte: "bandera" };
+      const iconos = { noticia: "megafono", evento: "calendario", reporte: "bandera", versiculo: "biblia" };
       s.innerHTML = icono(iconos[n.tipo] ?? "escudo", 21);
       iconoCaja.appendChild(s);
     }
@@ -112,6 +112,10 @@ if (perfil) {
     } else if (n.tipo === "noticia") {
       fuerte.textContent = "Nueva noticia: ";
       resto.textContent = n.noticia_titulo ?? "Hay un anuncio nuevo.";
+    } else if (n.tipo === "versiculo") {
+      fuerte.textContent = "Versículo del día";
+      resto.className = "notif-versiculo";
+      resto.textContent = n.mensaje ?? "";
     } else if (n.tipo === "evento") {
       fuerte.textContent = "Nuevo evento: ";
       resto.textContent = n.evento_titulo ?? "Hay una actividad nueva.";

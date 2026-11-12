@@ -6,9 +6,9 @@ import { iniciarActividad } from "./privacidad.js";
 const ENLACES = [
   { id: "inicio", texto: "Inicio", icono: "inicio", ruta: RUTAS.inicio },
   { id: "videos", texto: "Videos", icono: "videos", ruta: RUTAS.videos },
+  { id: "chat", texto: "Chats", icono: "mensaje", ruta: RUTAS.chat, insignia: "mensajes" },
   { id: "comunidades", texto: "Comunidad", icono: "comunidad", ruta: RUTAS.comunidades },
   { id: "buscar", texto: "Buscar", icono: "buscar", ruta: RUTAS.buscar },
-  { id: "chat", texto: "Mensajes", icono: "mensaje", ruta: RUTAS.chat, escritorio: true, insignia: "mensajes" },
   { id: "notificaciones", texto: "Notificaciones", icono: "campana", ruta: RUTAS.notificaciones, escritorio: true, insignia: "notificaciones" },
   { id: "perfil", texto: "Perfil", icono: "perfil", ruta: RUTAS.perfil },
 ];
@@ -102,7 +102,6 @@ export function montarMenu(perfil, activo) {
   }
 
   document.body.appendChild(nav);
-  if (activo !== "chat") agregarBotonMensajes();
   pintarIconos();
 
   if (perfil) {
@@ -113,27 +112,6 @@ export function montarMenu(perfil, activo) {
       if (document.visibilityState === "visible") actualizarInsignia();
     }, 60000);
   }
-}
-
-function agregarBotonMensajes() {
-  document.querySelectorAll(".cabecera-acciones").forEach((zona) => {
-    if (zona.querySelector("[data-mensajes]")) return;
-
-    const enlace = document.createElement("a");
-    enlace.className = "boton-redondo boton-mensajes";
-    enlace.href = RUTAS.chat;
-    enlace.dataset.mensajes = "";
-    enlace.setAttribute("aria-label", "Mensajes");
-    enlace.innerHTML = icono("mensaje", 21);
-
-    const badge = document.createElement("span");
-    badge.className = "insignia";
-    badge.dataset.insignia = "mensajes";
-    badge.hidden = true;
-    enlace.appendChild(badge);
-
-    zona.prepend(enlace);
-  });
 }
 
 function pintarInsignia(nombre, total) {

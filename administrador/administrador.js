@@ -10,6 +10,7 @@ import {
   dialogo,
   nota,
   hoyLocal,
+  explicarError,
 } from "../compartido/contenido.js";
 import { CATEGORIAS, fechaLarga } from "../compartido/eventos.js";
 
@@ -382,9 +383,9 @@ if (perfil) {
       $("evento-imagen-nombre").textContent = "Elegir imagen · JPG, PNG o WEBP · hasta 5 MB";
       nota("Evento creado. Ya les llegó a todos.");
       cargarEventos();
-    } catch {
+    } catch (err) {
       if (imagen) await supabase.storage.from("noticias").remove([imagen.ruta]);
-      nota("No se pudo crear el evento.", "error");
+      nota(`No se pudo crear el evento. ${explicarError(err, "contenido.sql")}`, "error");
     } finally {
       boton.disabled = false;
       boton.textContent = "Crear evento";

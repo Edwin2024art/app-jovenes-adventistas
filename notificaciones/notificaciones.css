@@ -81,6 +81,21 @@ a.notif:active {
   border-radius: 14px;
 }
 
+.notif-sistema.versiculo {
+  background: var(--dorado-suave);
+  color: var(--acento-oscuro);
+}
+
+.notif-versiculo {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--fuente-titulo);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--texto);
+}
+
 .notif-sistema.evento {
   background: var(--acento-suave);
   color: var(--acento-oscuro);

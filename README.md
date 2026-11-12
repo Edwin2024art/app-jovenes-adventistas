@@ -13,7 +13,7 @@ inicio/                     Noticias y versículo del día (el admin entra direc
 videos/                     Videos y fotos estilo TikTok (Para ti / Siguiendo)
 comunidades/                Comunidades (pendiente, la desarrolla otro integrante)
 eventos/                    Eventos: buscar, filtrar por categoría y fecha, ver detalles
-chat/                       Mensajes privados entre jóvenes (en tiempo real)
+chat/                       Chats privados entre jóvenes (en tiempo real)
 crear/                      Publicar video o foto (se entra desde el perfil)
 buscar/                     Buscador de jóvenes
 perfil/                     Mi perfil y el perfil de los demás (seguir, publicaciones)
@@ -34,6 +34,7 @@ supabase/
   esquema.sql               Perfiles, roles y seguridad
   contenido.sql             Publicaciones, me gusta, seguidores, noticias, versículos, eventos, reportes y notificaciones
   mensajes.sql              Chat: mensajes, conversaciones, no leídos y tiempo real
+  versiculo_diario.sql      Programa el envío automático del versículo del día (7:00 a. m.)
 ```
 
 ## Base de datos
@@ -44,6 +45,7 @@ Corre en el SQL Editor de Supabase, en este orden:
 2. El SQL de privacidad (tabla `privacidad` y funciones `buscar_perfiles`, `obtener_perfil_visible`, `permite_visto`, `registrar_actividad`)
 3. `supabase/contenido.sql`
 4. `supabase/mensajes.sql`
+5. `supabase/versiculo_diario.sql` (necesita la extensión `pg_cron`, que se activa en Database → Extensions)
 
 `contenido.sql` también crea los buckets `publicaciones` (videos hasta 50 MB y fotos) y `noticias` (imágenes de hasta 5 MB). Se puede correr más de una vez sin romper nada.
 
@@ -96,3 +98,12 @@ Verde `#028859` · Blanco `#FFFFFF` · Amarillo `#FFDD21` · Fuentes: Sora (tít
 ## Chat
 
 El buscador y los perfiles mandan a `/chat/?con=<id-del-usuario>`. Quien haga el chat solo tiene que crear la carpeta `chat/` y leer el parámetro `con`.
+
+## Versículo del día
+
+Todos los días a las 7:00 a. m. (hora de RD) le llega a cada usuario una notificación con el versículo del día. Si el administrador programó uno para ese día en el panel, se envía ese; si no, se envía uno del banco de versículos que trae `contenido.sql`.
+
+Para probarlo sin esperar, corre en el SQL Editor: `select public.enviar_versiculo_del_dia();`
+
+Textos bíblicos tomados de la Reina-Valera 1960™ © Sociedades Bíblicas en América Latina, 1960. Renovado © Sociedades Bíblicas Unidas, 1988. Utilizado con permiso.
+

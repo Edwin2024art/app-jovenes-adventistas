@@ -6,54 +6,9 @@
   display: none;
 }
 
-.versiculo {
-  margin-top: 6px;
-  padding: 18px 20px;
-  border-radius: 22px;
-  background: var(--dorado-suave);
-  color: var(--texto);
-}
-
-.versiculo-encabezado {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.versiculo-etiqueta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--acento-oscuro);
-}
-
-.versiculo-fecha {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #6B5F2A;
-}
-
-.versiculo-fecha::first-letter {
-  text-transform: uppercase;
-}
-
-.versiculo blockquote {
-  margin: 12px 0;
-  font-family: var(--fuente-titulo);
-  font-size: clamp(18px, 5vw, 21px);
-  font-weight: 600;
-  line-height: 1.34;
-  letter-spacing: -0.01em;
-}
-
-.versiculo cite {
-  font-style: normal;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--acento-oscuro);
+.contenido > section:first-child .titulo-seccion,
+.contenido > section[hidden] + section .titulo-seccion {
+  margin-top: 10px;
 }
 
 .lista-noticias {
@@ -66,17 +21,17 @@
   border-radius: var(--radio);
   background: var(--superficie);
   border: 1px solid var(--borde);
-  scroll-margin-top: 80px;
   transition: box-shadow 0.3s;
 }
 
-.noticia.resaltada {
+.noticia.resaltada,
+.anuncio.resaltada {
   box-shadow: 0 0 0 3px var(--dorado);
 }
 
 .noticia-imagen {
   width: 100%;
-  max-height: 240px;
+  max-height: 220px;
   object-fit: cover;
   background: var(--acento-suave);
 }
@@ -100,11 +55,29 @@
   line-height: 1.3;
 }
 
-.noticia-texto {
-  white-space: pre-line;
+.resumen {
   font-size: 14.5px;
   line-height: 1.45;
   color: #3A4842;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.leer-mas {
+  margin-top: 6px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--acento);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.leer-mas:hover {
+  color: var(--acento-oscuro);
+  text-decoration: underline;
 }
 
 .lista-anuncios {
@@ -119,58 +92,14 @@
 }
 
 .anuncio {
-  scroll-margin-top: 80px;
-  transition: background 0.3s;
-}
-
-.anuncio-boton {
-  display: block;
-  width: 100%;
-  border: 0;
-  background: none;
-  text-align: left;
-  color: inherit;
+  display: flex;
+  gap: 14px;
+  padding: 14px 16px;
+  transition: box-shadow 0.3s;
 }
 
 .anuncio + .anuncio {
   border-top: 1px solid #EEF0EC;
-}
-
-.anuncio.resaltada {
-  background: var(--dorado-suave);
-}
-
-.anuncio-fila {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-}
-
-.anuncio-fecha {
-  width: 48px;
-  height: 52px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  background: var(--superficie-2);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.anuncio-fecha strong {
-  font-family: var(--fuente-titulo);
-  font-size: 19px;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.anuncio-fecha span {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--texto-suave);
-  text-transform: uppercase;
 }
 
 .anuncio-info {
@@ -179,46 +108,43 @@
 }
 
 .anuncio-titulo {
-  font-size: 15px;
+  font-family: var(--fuente);
+  font-size: 15.5px;
   font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.3;
+  margin-bottom: 2px;
 }
 
-.anuncio-resumen {
-  font-size: 13.5px;
+.anuncio .resumen {
+  font-size: 14px;
   color: var(--texto-suave);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-line-clamp: 2;
 }
 
-.anuncio-flecha {
-  color: var(--texto-suave);
-  transition: transform 0.2s;
+.anuncio-completo {
+  display: grid;
+  gap: 12px;
 }
 
-.anuncio-boton.abierto .anuncio-flecha {
-  transform: rotate(180deg);
-}
-
-.anuncio-boton.abierto .anuncio-resumen {
-  display: none;
-}
-
-.anuncio-detalle {
-  padding: 0 16px 16px 78px;
-}
-
-.anuncio-detalle img {
+.anuncio-completo img {
   width: 100%;
+  max-height: 240px;
+  object-fit: cover;
   border-radius: 14px;
-  margin-bottom: 10px;
 }
 
-.anuncio-detalle p {
+.anuncio-completo .anuncio-fecha-texto {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.anuncio-completo p {
   white-space: pre-line;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: #3A4842;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #2C3A34;
 }
 
 .ver-todo {

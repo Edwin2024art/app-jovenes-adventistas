@@ -247,26 +247,19 @@ export function botonIcono(nombre, etiqueta, clase = "", tamano = 22) {
   return b;
 }
 
-const VERSICULOS = [
-  ["Todo lo puedo en Cristo que me fortalece.", "Filipenses 4:13"],
-  ["Lámpara es a mis pies tu palabra, y lumbrera a mi camino.", "Salmos 119:105"],
-  ["Porque yo sé los pensamientos que tengo acerca de vosotros, dice Jehová, pensamientos de paz, y no de mal, para daros el fin que esperáis.", "Jeremías 29:11"],
-  ["Ninguno tenga en poco tu juventud, sino sé ejemplo de los creyentes en palabra, conducta, amor, espíritu, fe y pureza.", "1 Timoteo 4:12"],
-  ["Fíate de Jehová de todo tu corazón, y no te apoyes en tu propia prudencia.", "Proverbios 3:5"],
-  ["Mira que te mando que te esfuerces y seas valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo dondequiera que vayas.", "Josué 1:9"],
-  ["Jehová es mi pastor; nada me faltará.", "Salmos 23:1"],
-  ["Venid a mí todos los que estáis trabajados y cargados, y yo os haré descansar.", "Mateo 11:28"],
-  ["El amor es sufrido, es benigno; el amor no tiene envidia, el amor no es jactancioso, no se envanece.", "1 Corintios 13:4"],
-  ["Acuérdate de tu Creador en los días de tu juventud.", "Eclesiastés 12:1"],
-  ["Pero los que esperan a Jehová tendrán nuevas fuerzas; levantarán alas como las águilas.", "Isaías 40:31"],
-  ["Echando toda vuestra ansiedad sobre él, porque él tiene cuidado de vosotros.", "1 Pedro 5:7"],
-];
-
-export function versiculoDeRespaldo(fecha = new Date()) {
-  const inicio = new Date(fecha.getFullYear(), 0, 0);
-  const dia = Math.floor((fecha - inicio) / 86400000);
-  const [texto, referencia] = VERSICULOS[dia % VERSICULOS.length];
-  return { texto, referencia };
+export function explicarError(error, archivoSql) {
+  const codigo = error?.code ?? "";
+  const texto = String(error?.message ?? "").toLowerCase();
+  if (["42P01", "42883", "PGRST202", "PGRST205"].includes(codigo) || texto.includes("does not exist") || texto.includes("could not find")) {
+    return `Falta configurar la base de datos: corre ${archivoSql} en Supabase.`;
+  }
+  if (codigo === "42501" || texto.includes("permission denied") || texto.includes("row-level security")) {
+    return "No tienes permiso para hacer esto.";
+  }
+  if (texto.includes("failed to fetch") || texto.includes("network")) {
+    return "Revisa tu conexión e intenta de nuevo.";
+  }
+  return "Intenta de nuevo en un momento.";
 }
 
 export function hoyLocal() {

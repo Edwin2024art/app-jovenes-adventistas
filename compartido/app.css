@@ -146,7 +146,7 @@ h3 {
   list-style: none;
   height: var(--menu-alto);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: center;
 }
 
@@ -159,7 +159,7 @@ h3 {
   width: 100%;
   height: var(--menu-alto);
   color: var(--texto-suave);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   background: none;
   border: 0;
@@ -178,7 +178,7 @@ h3 {
 
 .menu-icono {
   position: relative;
-  width: 54px;
+  width: 50px;
   height: 30px;
   border-radius: 999px;
   display: grid;
@@ -937,12 +937,6 @@ input[type="radio"] {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-@media (min-width: 900px) {
-  .boton-redondo.boton-mensajes {
-    display: none;
   }
 }
 

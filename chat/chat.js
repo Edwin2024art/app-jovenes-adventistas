@@ -2,7 +2,7 @@ import { supabase } from "../compartido/supabase.js";
 import { protegerPagina, RUTAS } from "../compartido/sesion.js";
 import { montarMenu } from "../compartido/menu.js";
 import { icono } from "../compartido/iconos.js";
-import { crearAvatar, nota, tiempoRelativo, obtenerPerfilUsuario } from "../compartido/contenido.js";
+import { crearAvatar, nota, tiempoRelativo, obtenerPerfilUsuario, explicarError } from "../compartido/contenido.js";
 import { obtenerPerfilVisible, textoActividad } from "../compartido/privacidad.js";
 
 const yo = await protegerPagina();
@@ -163,7 +163,7 @@ if (yo) {
   async function cargarConversaciones() {
     const { data, error } = await supabase.rpc("mis_conversaciones");
     if (error) {
-      if (!cargadas) estadoLista("No se pudieron cargar tus mensajes", "Revisa tu conexión e intenta de nuevo.");
+      if (!cargadas) estadoLista("No se pudieron cargar tus chats", explicarError(error, "mensajes.sql"));
       return;
     }
     cargadas = true;
@@ -197,7 +197,7 @@ if (yo) {
     } else {
       enlace.href = `${RUTAS.perfil}?u=${encodeURIComponent(actual.id)}`;
     }
-    document.title = (actual.nombre || "Mensajes") + " | Conecta JA";
+    document.title = (actual.nombre || "Chats") + " | Conecta JA";
     pintarEstado();
   }
 
@@ -320,7 +320,7 @@ if (yo) {
         actual.listo = true;
         pintarMensajes();
       }
-      if (primera || anteriores) nota("No se pudieron cargar los mensajes.", "error");
+      if (primera || anteriores) nota(`No se pudieron cargar los mensajes. ${explicarError(error, "mensajes.sql")}`, "error");
       return false;
     }
 
@@ -388,7 +388,7 @@ if (yo) {
     document.body.classList.remove("chat-abierto");
     hilo.hidden = true;
     hiloVacio.hidden = false;
-    document.title = "Mensajes | Conecta JA";
+    document.title = "Chats | Conecta JA";
     pintarConversaciones();
   }
 
@@ -486,7 +486,7 @@ if (yo) {
         }
         pintarMensajes({ modo: "final" });
       }
-      nota("No se pudo enviar el mensaje. Intenta de nuevo.", "error");
+      nota(`No se pudo enviar el mensaje. ${explicarError(error, "mensajes.sql")}`, "error");
       return;
     }
 

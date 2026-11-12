@@ -93,14 +93,59 @@ create table if not exists public.notificaciones (
   publicacion_id uuid references public.publicaciones(id) on delete cascade,
   noticia_id uuid references public.noticias(id) on delete cascade,
   evento_id uuid references public.eventos(id) on delete cascade,
+  mensaje text,
   leida boolean not null default false,
   creado_en timestamptz not null default now()
 );
 
 alter table public.notificaciones add column if not exists evento_id uuid references public.eventos(id) on delete cascade;
+alter table public.notificaciones add column if not exists mensaje text;
 alter table public.notificaciones drop constraint if exists notificaciones_tipo_check;
 alter table public.notificaciones add constraint notificaciones_tipo_check
-  check (tipo in ('seguir', 'me_gusta', 'noticia', 'reporte', 'contenido_eliminado', 'evento'));
+  check (tipo in ('seguir', 'me_gusta', 'noticia', 'reporte', 'contenido_eliminado', 'evento', 'versiculo'));
+
+create index if not exists notificaciones_tipo_fecha_idx on public.notificaciones (tipo, creado_en desc);
+
+create table if not exists public.versiculos_banco (
+  id serial primary key,
+  referencia text not null unique,
+  texto text not null
+);
+
+insert into public.versiculos_banco (referencia, texto) values
+  ('Filipenses 4:13', 'Todo lo puedo en Cristo que me fortalece.'),
+  ('Salmos 119:105', 'Lámpara es a mis pies tu palabra, y lumbrera a mi camino.'),
+  ('Jeremías 29:11', 'Porque yo sé los pensamientos que tengo acerca de vosotros, dice Jehová, pensamientos de paz, y no de mal, para daros el fin que esperáis.'),
+  ('1 Timoteo 4:12', 'Ninguno tenga en poco tu juventud, sino sé ejemplo de los creyentes en palabra, conducta, amor, espíritu, fe y pureza.'),
+  ('Proverbios 3:5', 'Fíate de Jehová de todo tu corazón, y no te apoyes en tu propia prudencia.'),
+  ('Josué 1:9', 'Mira que te mando que te esfuerces y seas valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo en dondequiera que vayas.'),
+  ('Salmos 23:1', 'Jehová es mi pastor; nada me faltará.'),
+  ('Mateo 11:28', 'Venid a mí todos los que estáis trabajados y cargados, y yo os haré descansar.'),
+  ('Isaías 40:31', 'Pero los que esperan a Jehová tendrán nuevas fuerzas; levantarán alas como las águilas; correrán, y no se cansarán; caminarán, y no se fatigarán.'),
+  ('1 Pedro 5:7', 'Echando toda vuestra ansiedad sobre él, porque él tiene cuidado de vosotros.'),
+  ('Juan 3:16', 'Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna.'),
+  ('Romanos 8:28', 'Y sabemos que a los que aman a Dios, todas las cosas les ayudan a bien, esto es, a los que conforme a su propósito son llamados.'),
+  ('Salmos 46:1', 'Dios es nuestro amparo y fortaleza, nuestro pronto auxilio en las tribulaciones.'),
+  ('Isaías 41:10', 'No temas, porque yo estoy contigo; no desmayes, porque yo soy tu Dios que te esfuerzo; siempre te ayudaré, siempre te sustentaré con la diestra de mi justicia.'),
+  ('Mateo 6:33', 'Mas buscad primeramente el reino de Dios y su justicia, y todas estas cosas os serán añadidas.'),
+  ('Salmos 37:5', 'Encomienda a Jehová tu camino, y confía en él; y él hará.'),
+  ('Proverbios 16:3', 'Encomienda a Jehová tus obras, y tus pensamientos serán afirmados.'),
+  ('Lamentaciones 3:22-23', 'Por la misericordia de Jehová no hemos sido consumidos, porque nunca decayeron sus misericordias. Nuevas son cada mañana; grande es tu fidelidad.'),
+  ('Juan 14:6', 'Jesús le dijo: Yo soy el camino, y la verdad, y la vida; nadie viene al Padre, sino por mí.'),
+  ('Salmos 119:9', '¿Con qué limpiará el joven su camino? Con guardar tu palabra.'),
+  ('2 Timoteo 1:7', 'Porque no nos ha dado Dios espíritu de cobardía, sino de poder, de amor y de dominio propio.'),
+  ('Salmos 121:1-2', 'Alzaré mis ojos a los montes; ¿de dónde vendrá mi socorro? Mi socorro viene de Jehová, que hizo los cielos y la tierra.'),
+  ('Romanos 12:2', 'No os conforméis a este siglo, sino transformaos por medio de la renovación de vuestro entendimiento, para que comprobéis cuál sea la buena voluntad de Dios, agradable y perfecta.'),
+  ('Gálatas 6:9', 'No nos cansemos, pues, de hacer bien; porque a su tiempo segaremos, si no desmayamos.'),
+  ('Hebreos 11:1', 'Es, pues, la fe la certeza de lo que se espera, la convicción de lo que no se ve.'),
+  ('Santiago 1:5', 'Y si alguno de vosotros tiene falta de sabiduría, pídala a Dios, el cual da a todos abundantemente y sin reproche, y le será dada.'),
+  ('1 Juan 4:19', 'Nosotros le amamos a él, porque él nos amó primero.'),
+  ('Salmos 27:1', 'Jehová es mi luz y mi salvación; ¿de quién temeré? Jehová es la fortaleza de mi vida; ¿de quién he de atemorizarme?'),
+  ('Mateo 5:14', 'Vosotros sois la luz del mundo; una ciudad asentada sobre un monte no se puede esconder.'),
+  ('Filipenses 4:6', 'Por nada estéis afanosos, sino sean conocidas vuestras peticiones delante de Dios en toda oración y ruego, con acción de gracias.'),
+  ('Apocalipsis 3:20', 'He aquí, yo estoy a la puerta y llamo; si alguno oye mi voz y abre la puerta, entraré a él, y cenaré con él, y él conmigo.'),
+  ('Salmos 34:8', 'Gustad, y ved que es bueno Jehová; dichoso el hombre que confía en él.')
+on conflict (referencia) do nothing;
 
 create index if not exists notificaciones_usuario_idx on public.notificaciones (usuario_id, creado_en desc);
 
@@ -110,6 +155,7 @@ alter table public.seguidores enable row level security;
 alter table public.noticias enable row level security;
 alter table public.versiculos enable row level security;
 alter table public.eventos enable row level security;
+alter table public.versiculos_banco enable row level security;
 alter table public.reportes enable row level security;
 alter table public.notificaciones enable row level security;
 
@@ -168,6 +214,10 @@ for select to authenticated using (true);
 drop policy if exists "Admin gestiona versiculos" on public.versiculos;
 create policy "Admin gestiona versiculos" on public.versiculos
 for all to authenticated using (public.es_admin()) with check (public.es_admin());
+
+drop policy if exists "Ver banco de versiculos" on public.versiculos_banco;
+create policy "Ver banco de versiculos" on public.versiculos_banco
+for select to authenticated using (true);
 
 drop policy if exists "Ver eventos" on public.eventos;
 create policy "Ver eventos" on public.eventos
@@ -323,7 +373,8 @@ returns table (
   noticia_id uuid,
   noticia_titulo text,
   evento_id uuid,
-  evento_titulo text
+  evento_titulo text,
+  mensaje text
 )
 language sql
 stable
@@ -345,7 +396,8 @@ as $$
     no.id,
     no.titulo,
     ev.id,
-    ev.titulo
+    ev.titulo,
+    n.mensaje
   from public.notificaciones n
   left join public.perfiles a on a.id = n.actor_id
   left join public.publicaciones p on p.id = n.publicacion_id
@@ -625,6 +677,64 @@ drop trigger if exists al_crear_evento on public.eventos;
 create trigger al_crear_evento
 after insert on public.eventos
 for each row execute function public.notificar_evento();
+
+create or replace function public.enviar_versiculo_del_dia()
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_hoy date := (now() at time zone 'America/Santo_Domingo')::date;
+  v_inicio timestamptz := v_hoy::timestamp at time zone 'America/Santo_Domingo';
+  v_texto text;
+  v_referencia text;
+  v_total int;
+begin
+  if exists (
+    select 1 from public.notificaciones
+    where tipo = 'versiculo' and creado_en >= v_inicio
+  ) then
+    return;
+  end if;
+
+  select texto, referencia into v_texto, v_referencia
+  from public.versiculos
+  where fecha = v_hoy;
+
+  if v_texto is null then
+    select count(*) into v_total from public.versiculos_banco;
+    if v_total = 0 then
+      return;
+    end if;
+
+    select texto, referencia into v_texto, v_referencia
+    from public.versiculos_banco
+    order by id
+    offset (extract(doy from v_hoy)::int % v_total)
+    limit 1;
+  end if;
+
+  insert into public.notificaciones (usuario_id, tipo, mensaje)
+  select pe.id, 'versiculo', '“' || v_texto || '” — ' || v_referencia || ' (RVR1960)'
+  from public.perfiles pe;
+end;
+$$;
+
+revoke all on function public.enviar_versiculo_del_dia() from public, anon, authenticated;
+
+grant select, insert, update, delete on
+  public.publicaciones,
+  public.me_gusta,
+  public.seguidores,
+  public.noticias,
+  public.versiculos,
+  public.eventos,
+  public.reportes,
+  public.notificaciones
+to authenticated;
+
+grant select on public.versiculos_banco to authenticated;
 
 grant execute on function public.foto_visible(uuid, text) to authenticated;
 grant execute on function public.feed_publicaciones(text, uuid, timestamptz, int) to authenticated;
