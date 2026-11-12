@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="../compartido/tema.js"></script>
   <link rel="stylesheet" href="../compartido/app.css">
   <link rel="stylesheet" href="buscar.css">
 </head>
@@ -34,6 +35,8 @@
       <button type="button" class="pestana activa" data-tipo="personas" role="tab" aria-selected="true"><span data-icono="usuarios" data-tamano="18"></span>Personas</button>
       <button type="button" class="pestana" data-tipo="eventos" role="tab" aria-selected="false"><span data-icono="calendario" data-tamano="18"></span>Eventos</button>
     </div>
+
+    <div id="filtro-categorias" class="buscar-chips" role="group" aria-label="Categoría" hidden></div>
 
     <p id="estado-busqueda" class="estado-busqueda">Encuentra a otros miembros por su nombre o usuario, síguelos y conversa con ellos.</p>
     <ul id="resultados" class="lista-usuarios"></ul>

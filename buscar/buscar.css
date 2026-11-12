@@ -24,6 +24,27 @@
   margin-bottom: 4px;
 }
 
+.buscar-chips {
+  display: flex;
+  gap: 8px;
+  margin: 12px -20px 0;
+  padding: 0 20px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.buscar-chips::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .buscar-chips {
+    margin: 12px 0 0;
+    padding: 0;
+    flex-wrap: wrap;
+  }
+}
+
 .estado-busqueda {
   font-size: 13.5px;
   color: var(--texto-suave);
@@ -50,7 +71,7 @@
 }
 
 .tarjeta-usuario + .tarjeta-usuario {
-  border-top: 1px solid #EEF0EC;
+  border-top: 1px solid var(--divisor);
 }
 
 .tarjeta-usuario-enlace {
@@ -89,4 +110,12 @@
 
 .tarjeta-usuario .boton-pequeno {
   padding: 8px 12px;
+}
+
+.info .buscar-etiqueta {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 2px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
 }

@@ -97,11 +97,18 @@ export function montarMenu(perfil, activo) {
     salir.innerHTML = `<span class="menu-icono">${icono("salir", 20)}</span><span class="menu-texto">Cerrar sesión</span>`;
     salir.addEventListener("click", cerrarSesion);
 
-    pie.append(ajustes, salir);
+    const tema = document.createElement("button");
+    tema.type = "button";
+    tema.className = "menu-enlace menu-chico";
+    tema.dataset.botonTema = "";
+    tema.addEventListener("click", alternarTema);
+
+    pie.append(tema, ajustes, salir);
     nav.appendChild(pie);
   }
 
   document.body.appendChild(nav);
+  pintarBotonesTema();
   pintarIconos();
 
   if (perfil) {
@@ -129,4 +136,27 @@ export async function actualizarInsignia() {
 
   pintarInsignia("notificaciones", notificaciones.count);
   pintarInsignia("mensajes", mensajes.error ? 0 : Number(mensajes.data));
+}
+
+export function temaOscuro() {
+  return document.documentElement.getAttribute("data-tema") === "oscuro";
+}
+
+export function alternarTema() {
+  const oscuro = !temaOscuro();
+  if (oscuro) document.documentElement.setAttribute("data-tema", "oscuro");
+  else document.documentElement.removeAttribute("data-tema");
+  try { localStorage.setItem("conectaja_tema", oscuro ? "oscuro" : "claro"); } catch {}
+  pintarBotonesTema();
+}
+
+export function pintarBotonesTema() {
+  const oscuro = temaOscuro();
+  document.querySelectorAll("[data-boton-tema]").forEach((b) => {
+    const texto = oscuro ? "Modo claro" : "Modo oscuro";
+    b.setAttribute("aria-label", texto);
+    b.innerHTML = b.classList.contains("menu-enlace")
+      ? `<span class="menu-icono">${icono(oscuro ? "sol" : "luna", 20)}</span><span class="menu-texto">${texto}</span>`
+      : icono(oscuro ? "sol" : "luna", 20);
+  });
 }

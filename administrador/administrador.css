@@ -119,7 +119,7 @@ td select {
 
 .etiqueta-admin {
   background: var(--dorado-suave);
-  color: #7a6200;
+  color: var(--dorado-texto);
 }
 
 .vacio {
@@ -239,7 +239,7 @@ td select {
 }
 
 .boton-icono.activo {
-  color: #8a6d00;
+  color: var(--dorado-texto);
   background: var(--dorado-suave);
   border-color: var(--dorado);
 }

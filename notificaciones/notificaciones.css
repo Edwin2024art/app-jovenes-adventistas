@@ -17,7 +17,7 @@
 }
 
 .grupo > li + li {
-  border-top: 1px solid #EEF0EC;
+  border-top: 1px solid var(--divisor);
 }
 
 .notif {
@@ -34,7 +34,7 @@ a.notif:active {
 }
 
 .notif.nueva {
-  background: #F7FBF9;
+  background: var(--resalte);
 }
 
 .notif-icono {
@@ -103,13 +103,13 @@ a.notif:active {
 
 .notif-sistema.noticia {
   background: var(--dorado-suave);
-  color: #6B5600;
+  color: var(--dorado-texto);
 }
 
 .notif-sistema.reporte,
 .notif-sistema.contenido_eliminado {
   background: var(--peligro-suave);
-  color: #B42318;
+  color: var(--peligro-texto);
 }
 
 .notif-texto {

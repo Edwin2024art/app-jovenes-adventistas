@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="../compartido/tema.js"></script>
   <link rel="stylesheet" href="../compartido/app.css">
   <link rel="stylesheet" href="inicio.css">
 </head>
@@ -25,23 +26,54 @@
     </div>
   </header>
 
-  <main class="contenido">
-    <section id="seccion-fijadas" hidden>
-      <h2 class="titulo-seccion">Importante <small>Fijado por la administración</small></h2>
-      <div id="lista-fijadas" class="lista-noticias"></div>
-    </section>
+  <main class="contenido inicio-rejilla">
+    <div class="inicio-principal">
+      <section id="seccion-fijadas" hidden>
+        <h2 class="titulo-seccion">Importante <small>Fijado por la administración</small></h2>
+        <div id="lista-fijadas" class="lista-noticias"></div>
+      </section>
 
-    <section id="seccion-eventos" hidden>
-      <h2 class="titulo-seccion">Próximos eventos <a href="../eventos/" class="ver-todo">Ver todos</a></h2>
-      <div id="lista-eventos" class="fila-eventos"></div>
-    </section>
+      <section id="seccion-eventos" hidden>
+        <h2 class="titulo-seccion">Próximos eventos <a href="../eventos/" class="ver-todo">Ver todos</a></h2>
+        <div id="lista-eventos" class="fila-eventos"></div>
+      </section>
 
-    <section>
-      <h2 class="titulo-seccion">Anuncios</h2>
-      <div id="lista-noticias" class="lista-anuncios">
-        <div class="cargador"></div>
-      </div>
-    </section>
+      <section>
+        <h2 class="titulo-seccion">Anuncios</h2>
+        <div id="lista-noticias" class="lista-anuncios">
+          <div class="cargador"></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="inicio-lateral" aria-label="Más para ti">
+      <section class="lateral-tarjeta">
+        <div class="mini-perfil">
+          <span id="mini-avatar"></span>
+          <div class="mini-perfil-info">
+            <strong id="mini-nombre"></strong>
+            <span id="mini-usuario"></span>
+          </div>
+        </div>
+        <p class="mini-numeros"><strong id="mini-seguidores">0</strong> seguidores · <strong id="mini-siguiendo">0</strong> siguiendo</p>
+        <div class="mini-botones">
+          <a class="boton" href="../crear/"><span data-icono="crear" data-tamano="17"></span>Publicar</a>
+          <a class="boton boton-secundario" href="../perfil/">Ver perfil</a>
+        </div>
+      </section>
+
+      <section id="lateral-videos" class="lateral-tarjeta" hidden>
+        <h2 class="lateral-titulo">Lo último en Videos <a href="../videos/" class="ver-todo">Ver todo</a></h2>
+        <div id="lista-videos" class="mini-videos"></div>
+      </section>
+
+      <section id="lateral-sugerencias" class="lateral-tarjeta" hidden>
+        <h2 class="lateral-titulo">Jóvenes para seguir</h2>
+        <ul id="lista-sugerencias" class="sugerencias"></ul>
+      </section>
+
+      <p class="lateral-pie">Conecta JA · Comunidad juvenil adventista</p>
+    </aside>
   </main>
 
   <script type="module" src="inicio.js"></script>

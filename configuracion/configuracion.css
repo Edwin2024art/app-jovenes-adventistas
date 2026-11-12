@@ -185,7 +185,7 @@ input[readonly] {
 }
 
 .aviso.error {
-  background: #b42318;
+  background: var(--peligro-texto);
 }
 @media (min-width: 900px) {
   .avisos {

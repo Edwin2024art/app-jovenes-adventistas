@@ -2,10 +2,17 @@ import { supabase } from "../compartido/supabase.js";
 import { protegerPagina, RUTAS } from "../compartido/sesion.js";
 import { montarMenu } from "../compartido/menu.js";
 import { icono } from "../compartido/iconos.js";
-import { tiempoRelativo, dialogo } from "../compartido/contenido.js";
+import {
+  tiempoRelativo,
+  dialogo,
+  crearAvatar,
+  obtenerPerfilUsuario,
+  obtenerFeed,
+  cambiarSeguir,
+  numeroCorto,
+  nota,
+} from "../compartido/contenido.js";
 import { obtenerEventos, tarjetaEventoCompacta, cajaFecha } from "../compartido/eventos.js";
-
-const LARGO_RESUMEN = 140;
 
 const perfil = await protegerPagina();
 
@@ -16,10 +23,21 @@ if (perfil?.rol === "admin") {
   cargarNoticias();
   cargarEventos();
 
+  if (matchMedia("(min-width: 1100px)").matches) {
+    cargarLateral();
+  } else {
+    const consulta = matchMedia("(min-width: 1100px)");
+    consulta.addEventListener("change", function alCambiar(e) {
+      if (!e.matches) return;
+      consulta.removeEventListener("change", alCambiar);
+      cargarLateral();
+    });
+  }
+
   async function cargarEventos() {
     let eventos = [];
     try {
-      eventos = await obtenerEventos({ cuando: "proximos", limite: 6 });
+      eventos = await obtenerEventos({ cuando: "proximos", limite: 8 });
     } catch {
       return;
     }
@@ -72,68 +90,70 @@ if (perfil?.rol === "admin") {
     }
   }
 
-  function resumenYLeerMas(n, contenedor) {
-    const p = document.createElement("p");
+  function miniatura(n) {
+    const img = document.createElement("img");
+    img.className = "miniatura";
+    img.src = n.imagen_url;
+    img.alt = "";
+    img.loading = "lazy";
+    return img;
+  }
+
+  function resumen(n) {
+    const p = document.createElement("span");
     p.className = "resumen";
     p.textContent = n.contenido.replace(/\s+/g, " ").trim();
-    contenedor.appendChild(p);
-
-    if (n.contenido.length > LARGO_RESUMEN || n.contenido.includes("\n") || (n.imagen_url && contenedor.classList.contains("anuncio-info"))) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "leer-mas";
-      b.textContent = "Leer más";
-      b.setAttribute("aria-label", `Leer más: ${n.titulo}`);
-      b.addEventListener("click", () => abrirAnuncio(n));
-      contenedor.appendChild(b);
-    }
+    const mas = document.createElement("span");
+    mas.className = "leer-mas";
+    mas.textContent = "Leer más";
+    return [p, mas];
   }
 
   function tarjetaFijada(n) {
-    const art = document.createElement("article");
-    art.className = "noticia";
-    art.id = `noticia-${n.id}`;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "noticia";
+    b.id = `noticia-${n.id}`;
+    b.addEventListener("click", () => abrirAnuncio(n));
 
-    if (n.imagen_url) {
-      const img = document.createElement("img");
-      img.className = "noticia-imagen";
-      img.src = n.imagen_url;
-      img.alt = "";
-      img.loading = "lazy";
-      art.appendChild(img);
-    }
+    const fila = document.createElement("span");
+    fila.className = "noticia-fila";
 
-    const cuerpo = document.createElement("div");
+    const cuerpo = document.createElement("span");
     cuerpo.className = "noticia-cuerpo";
 
-    const meta = document.createElement("div");
+    const meta = document.createElement("span");
     meta.className = "noticia-meta";
     meta.textContent = `Administración · ${tiempoRelativo(n.creado_en)}`;
 
-    const h3 = document.createElement("h3");
-    h3.textContent = n.titulo;
+    const titulo = document.createElement("span");
+    titulo.className = "noticia-titulo";
+    titulo.textContent = n.titulo;
 
-    cuerpo.append(meta, h3);
-    resumenYLeerMas(n, cuerpo);
-    art.appendChild(cuerpo);
-    return art;
+    cuerpo.append(meta, titulo, ...resumen(n));
+    fila.appendChild(cuerpo);
+    if (n.imagen_url) fila.appendChild(miniatura(n));
+    b.appendChild(fila);
+    return b;
   }
 
   function filaAnuncio(n) {
-    const art = document.createElement("article");
-    art.className = "anuncio";
-    art.id = `noticia-${n.id}`;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "anuncio";
+    b.id = `noticia-${n.id}`;
+    b.addEventListener("click", () => abrirAnuncio(n));
 
-    const info = document.createElement("div");
+    const info = document.createElement("span");
     info.className = "anuncio-info";
-    const titulo = document.createElement("h3");
+    const titulo = document.createElement("span");
     titulo.className = "anuncio-titulo";
     titulo.textContent = n.titulo;
-    info.appendChild(titulo);
-    resumenYLeerMas(n, info);
+    info.append(titulo, ...resumen(n));
 
-    art.append(cajaFecha(n.creado_en), info);
-    return art;
+    b.append(cajaFecha(n.creado_en), info);
+    if (n.imagen_url) b.appendChild(miniatura(n));
+    return b;
   }
 
   function abrirAnuncio(n) {
@@ -169,5 +189,110 @@ if (perfil?.rol === "admin") {
     p.textContent = texto;
     div.append(h, p);
     return div;
+  }
+
+  async function cargarLateral() {
+    document.getElementById("mini-avatar").appendChild(crearAvatar(perfil));
+    document.getElementById("mini-nombre").textContent = perfil.nombre;
+    document.getElementById("mini-usuario").textContent = "@" + perfil.usuario;
+
+    obtenerPerfilUsuario(perfil.id)
+      .then((d) => {
+        if (!d) return;
+        document.getElementById("mini-seguidores").textContent = numeroCorto(Number(d.total_seguidores));
+        document.getElementById("mini-siguiendo").textContent = numeroCorto(Number(d.total_siguiendo));
+      })
+      .catch(() => {});
+
+    cargarMiniVideos();
+    cargarSugerencias();
+  }
+
+  async function cargarMiniVideos() {
+    let lista = [];
+    try {
+      lista = await obtenerFeed({ limite: 6 });
+    } catch {
+      return;
+    }
+    if (!lista.length) return;
+
+    const caja = document.getElementById("lista-videos");
+    lista.forEach((p) => {
+      const a = document.createElement("a");
+      a.className = "mini-video";
+      a.href = `${RUTAS.videos}?autor=${encodeURIComponent(p.autor_id)}&p=${encodeURIComponent(p.id)}`;
+      a.setAttribute("aria-label", `Publicación de @${p.autor_usuario}`);
+      if (p.tipo === "video") {
+        const v = document.createElement("video");
+        v.src = p.archivo_url + "#t=0.5";
+        v.muted = true;
+        v.playsInline = true;
+        v.preload = "metadata";
+        a.appendChild(v);
+        a.insertAdjacentHTML("beforeend", icono("play", 16));
+      } else {
+        const img = document.createElement("img");
+        img.src = p.archivo_url;
+        img.alt = "";
+        img.loading = "lazy";
+        a.appendChild(img);
+      }
+      caja.appendChild(a);
+    });
+    document.getElementById("lateral-videos").hidden = false;
+  }
+
+  async function cargarSugerencias() {
+    const [sigo, gente] = await Promise.all([
+      supabase.from("seguidores").select("seguido_id").eq("seguidor_id", perfil.id),
+      supabase.from("perfiles").select("id, nombre, usuario").neq("id", perfil.id).order("creado_en", { ascending: false }).limit(30),
+    ]);
+    if (gente.error) return;
+
+    const yaSigo = new Set((sigo.data ?? []).map((f) => f.seguido_id));
+    const lista = (gente.data ?? []).filter((p) => p.id !== perfil.id && !yaSigo.has(p.id)).slice(0, 4);
+    if (!lista.length) return;
+
+    const ul = document.getElementById("lista-sugerencias");
+    lista.forEach((p) => {
+      const li = document.createElement("li");
+      li.className = "sugerencia";
+
+      const a = document.createElement("a");
+      a.className = "sugerencia-enlace";
+      a.href = `${RUTAS.perfil}?u=${encodeURIComponent(p.id)}`;
+      const info = document.createElement("span");
+      info.className = "sugerencia-info";
+      const n = document.createElement("strong");
+      n.textContent = p.nombre;
+      const u = document.createElement("span");
+      u.textContent = "@" + p.usuario;
+      info.append(n, u);
+      a.append(crearAvatar({ nombre: p.nombre }), info);
+
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "boton boton-pequeno";
+      b.textContent = "Seguir";
+      let siguiendo = false;
+      b.addEventListener("click", async () => {
+        siguiendo = !siguiendo;
+        b.textContent = siguiendo ? "Siguiendo" : "Seguir";
+        b.classList.toggle("siguiendo", siguiendo);
+        try {
+          await cambiarSeguir(p.id, perfil.id, siguiendo);
+        } catch {
+          siguiendo = !siguiendo;
+          b.textContent = siguiendo ? "Siguiendo" : "Seguir";
+          b.classList.toggle("siguiendo", siguiendo);
+          nota("No se pudo completar. Intenta de nuevo.", "error");
+        }
+      });
+
+      li.append(a, b);
+      ul.appendChild(li);
+    });
+    document.getElementById("lateral-sugerencias").hidden = false;
   }
 }

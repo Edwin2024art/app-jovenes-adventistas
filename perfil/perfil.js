@@ -1,5 +1,5 @@
 import { protegerPagina, RUTAS } from "../compartido/sesion.js";
-import { montarMenu } from "../compartido/menu.js";
+import { montarMenu, alternarTema } from "../compartido/menu.js";
 import { icono } from "../compartido/iconos.js";
 import {
   obtenerPerfilUsuario,
@@ -20,6 +20,8 @@ if (yo) {
   montarMenu(yo, esYo ? "perfil" : "buscar");
 
   $("perfil-atras").hidden = esYo;
+  $("perfil-tema").hidden = !esYo;
+  $("perfil-tema").addEventListener("click", alternarTema);
   if (!esYo && history.length > 1) {
     $("perfil-atras").addEventListener("click", (e) => {
       e.preventDefault();

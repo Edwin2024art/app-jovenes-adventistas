@@ -2,7 +2,7 @@ import { protegerPagina, iniciales, limpiarBusqueda, RUTAS } from "../compartido
 import { buscarPerfiles, textoActividad } from "../compartido/privacidad.js";
 import { montarMenu } from "../compartido/menu.js";
 import { icono } from "../compartido/iconos.js";
-import { obtenerEventos, cajaFecha, enlaceEvento, fechaLarga } from "../compartido/eventos.js";
+import { obtenerEventos, cajaFecha, enlaceEvento, fechaLarga, CATEGORIAS, etiquetaCategoria } from "../compartido/eventos.js";
 
 const perfil = await protegerPagina();
 
@@ -15,6 +15,26 @@ if (perfil) {
   let temporizador;
   let tipo = new URLSearchParams(location.search).get("tipo") === "eventos" ? "eventos" : "personas";
   let peticion = 0;
+  let categoria = "";
+  const chips = document.getElementById("filtro-categorias");
+
+  ["Todas", ...CATEGORIAS].forEach((nombre, i) => {
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "chip" + (i === 0 ? " activo" : "");
+    c.textContent = nombre;
+    c.dataset.categoria = i === 0 ? "" : nombre;
+    c.setAttribute("aria-pressed", String(i === 0));
+    c.addEventListener("click", () => {
+      categoria = c.dataset.categoria;
+      chips.querySelectorAll(".chip").forEach((x) => {
+        x.classList.toggle("activo", x === c);
+        x.setAttribute("aria-pressed", String(x === c));
+      });
+      buscar(buscador.value);
+    });
+    chips.appendChild(c);
+  });
 
   const AYUDA = {
     personas: "Encuentra a otros miembros por su nombre o usuario, síguelos y conversa con ellos.",
@@ -33,7 +53,8 @@ if (perfil) {
       x.setAttribute("aria-selected", String(x.dataset.tipo === tipo));
     });
     buscador.placeholder = tipo === "eventos" ? "Buscar eventos por nombre o lugar" : "Buscar por nombre o @usuario";
-    if (relanzar) buscar(buscador.value);
+    chips.hidden = tipo !== "eventos";
+    if (relanzar || tipo === "eventos") buscar(buscador.value);
   }
 
   const inicial = new URLSearchParams(location.search).get("q");
@@ -54,30 +75,42 @@ if (perfil) {
     const termino = limpiarBusqueda(texto);
     resultados.innerHTML = "";
 
+    if (tipo === "eventos") {
+      const conTexto = termino.length >= 2;
+      estado.textContent = "Buscando...";
+      let eventos;
+      try {
+        eventos = await obtenerEventos({
+          texto: conTexto ? termino : "",
+          categoria,
+          cuando: conTexto ? "todos" : "proximos",
+          limite: 30,
+        });
+      } catch {
+        if (numero === peticion) estado.textContent = "No se pudo buscar. Intenta de nuevo.";
+        return;
+      }
+      if (numero !== peticion) return;
+      const enCategoria = categoria ? ` de ${categoria}` : "";
+      if (!eventos.length) {
+        estado.textContent = conTexto
+          ? `No encontramos eventos${enCategoria} con "${termino}".`
+          : `No hay próximos eventos${enCategoria}.`;
+        return;
+      }
+      estado.textContent = conTexto
+        ? `${eventos.length} evento${eventos.length === 1 ? "" : "s"}${enCategoria}`
+        : `Próximos eventos${enCategoria}`;
+      eventos.forEach((e) => resultados.appendChild(tarjetaEvento(e)));
+      return;
+    }
+
     if (termino.length < 2) {
       estado.textContent = termino.length ? "Escribe al menos 2 letras para buscar." : AYUDA[tipo];
       return;
     }
 
     estado.textContent = "Buscando...";
-
-    if (tipo === "eventos") {
-      let eventos;
-      try {
-        eventos = await obtenerEventos({ texto: termino, cuando: "todos", limite: 30 });
-      } catch {
-        if (numero === peticion) estado.textContent = "No se pudo buscar. Intenta de nuevo.";
-        return;
-      }
-      if (numero !== peticion) return;
-      if (!eventos.length) {
-        estado.textContent = `No encontramos eventos con "${termino}".`;
-        return;
-      }
-      estado.textContent = `${eventos.length} evento${eventos.length === 1 ? "" : "s"}`;
-      eventos.forEach((e) => resultados.appendChild(tarjetaEvento(e)));
-      return;
-    }
 
     let data;
     try {
@@ -162,7 +195,9 @@ if (perfil) {
     cuando.textContent = fechaLarga(e.fecha_inicio);
     const lugar = document.createElement("span");
     lugar.textContent = e.ubicacion;
-    info.append(titulo, cuando, lugar);
+    const cat = etiquetaCategoria(e.categoria);
+    cat.classList.add("buscar-etiqueta");
+    info.append(titulo, cuando, lugar, cat);
 
     a.append(cajaFecha(e.fecha_inicio), info);
     li.appendChild(a);

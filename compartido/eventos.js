@@ -102,13 +102,26 @@ export function enlaceEvento(id) {
 }
 
 export function tarjetaEventoCompacta(e) {
-  const a = document.createElement("a");
-  a.className = "evento-mini";
-  a.href = enlaceEvento(e.id);
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "evento-mini";
+  b.setAttribute("aria-label", `${e.titulo}. Ver detalles`);
+  b.addEventListener("click", () => abrirEvento(e));
 
   const cabeza = document.createElement("span");
   cabeza.className = "evento-mini-cabeza";
-  cabeza.append(cajaFecha(e.fecha_inicio), etiquetaCategoria(e.categoria));
+  cabeza.appendChild(cajaFecha(e.fecha_inicio));
+
+  if (e.imagen_url) {
+    const img = document.createElement("img");
+    img.className = "evento-mini-imagen";
+    img.src = e.imagen_url;
+    img.alt = "";
+    img.loading = "lazy";
+    cabeza.appendChild(img);
+  } else {
+    cabeza.appendChild(etiquetaCategoria(e.categoria));
+  }
 
   const titulo = document.createElement("strong");
   titulo.className = "evento-mini-titulo";
@@ -119,8 +132,9 @@ export function tarjetaEventoCompacta(e) {
   lugar.innerHTML = icono("ubicacion", 15);
   lugar.append(e.ubicacion);
 
-  a.append(cabeza, titulo, lugar);
-  return a;
+  b.append(cabeza, titulo, lugar);
+  if (e.imagen_url) b.appendChild(etiquetaCategoria(e.categoria));
+  return b;
 }
 
 export function abrirEvento(e) {
