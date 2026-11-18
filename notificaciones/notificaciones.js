@@ -84,16 +84,16 @@ if (perfil) {
     const iconoCaja = document.createElement("div");
     iconoCaja.className = "notif-icono";
 
-    if (n.tipo === "seguir" || n.tipo === "me_gusta") {
+    if (["seguir", "me_gusta", "comunidad_solicitud"].includes(n.tipo)) {
       iconoCaja.appendChild(crearAvatar({ nombre: n.actor_nombre, avatar_url: n.actor_avatar }));
       const marca = document.createElement("span");
       marca.className = `notif-marca ${n.tipo}`;
-      marca.innerHTML = icono(n.tipo === "seguir" ? "crear" : "corazon", 11);
+      marca.innerHTML = icono(n.tipo === "me_gusta" ? "corazon" : n.tipo === "seguir" ? "crear" : "comunidad", 11);
       iconoCaja.appendChild(marca);
     } else {
       const s = document.createElement("span");
       s.className = `notif-sistema ${n.tipo}`;
-      const iconos = { noticia: "megafono", evento: "calendario", reporte: "bandera", versiculo: "biblia" };
+      const iconos = { noticia: "megafono", evento: "calendario", reporte: "bandera", versiculo: "biblia", comunidad_aceptada: "comunidad" };
       s.innerHTML = icono(iconos[n.tipo] ?? "escudo", 21);
       iconoCaja.appendChild(s);
     }
@@ -119,6 +119,12 @@ if (perfil) {
     } else if (n.tipo === "evento") {
       fuerte.textContent = "Nuevo evento: ";
       resto.textContent = n.evento_titulo ?? "Hay una actividad nueva.";
+    } else if (n.tipo === "comunidad_solicitud") {
+      fuerte.textContent = n.actor_nombre ?? "Alguien";
+      resto.textContent = ` quiere unirse a ${n.mensaje ?? "tu comunidad"}.`;
+    } else if (n.tipo === "comunidad_aceptada") {
+      fuerte.textContent = "¡Ya eres parte!";
+      resto.textContent = ` Te aceptaron en ${n.mensaje ?? "una comunidad"}.`;
     } else if (n.tipo === "reporte") {
       fuerte.textContent = "Nuevo reporte";
       resto.textContent = " de contenido para revisar.";
@@ -198,6 +204,8 @@ if (perfil) {
     if (n.tipo === "noticia" && n.noticia_id) return `${RUTAS.inicio}#noticia-${n.noticia_id}`;
     if (n.tipo === "evento" && n.evento_id) return `${RUTAS.eventos}?id=${encodeURIComponent(n.evento_id)}`;
     if (n.tipo === "reporte") return `${RUTAS.administrador}#reportes`;
+    if (n.tipo === "comunidad_solicitud" && n.comunidad_id) return `${RUTAS.comunidades}detalle/?id=${encodeURIComponent(n.comunidad_id)}&ver=solicitudes`;
+    if (n.tipo === "comunidad_aceptada" && n.comunidad_id) return `${RUTAS.comunidades}detalle/?id=${encodeURIComponent(n.comunidad_id)}`;
     return null;
   }
 }

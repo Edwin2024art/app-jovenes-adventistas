@@ -100,9 +100,10 @@ create table if not exists public.notificaciones (
 
 alter table public.notificaciones add column if not exists evento_id uuid references public.eventos(id) on delete cascade;
 alter table public.notificaciones add column if not exists mensaje text;
+alter table public.notificaciones add column if not exists comunidad_id uuid;
 alter table public.notificaciones drop constraint if exists notificaciones_tipo_check;
 alter table public.notificaciones add constraint notificaciones_tipo_check
-  check (tipo in ('seguir', 'me_gusta', 'noticia', 'reporte', 'contenido_eliminado', 'evento', 'versiculo'));
+  check (tipo in ('seguir', 'me_gusta', 'noticia', 'reporte', 'contenido_eliminado', 'evento', 'versiculo', 'comunidad_solicitud', 'comunidad_aceptada'));
 
 create index if not exists notificaciones_tipo_fecha_idx on public.notificaciones (tipo, creado_en desc);
 
@@ -374,7 +375,8 @@ returns table (
   noticia_titulo text,
   evento_id uuid,
   evento_titulo text,
-  mensaje text
+  mensaje text,
+  comunidad_id uuid
 )
 language sql
 stable
@@ -397,7 +399,8 @@ as $$
     no.titulo,
     ev.id,
     ev.titulo,
-    n.mensaje
+    n.mensaje,
+    n.comunidad_id
   from public.notificaciones n
   left join public.perfiles a on a.id = n.actor_id
   left join public.publicaciones p on p.id = n.publicacion_id

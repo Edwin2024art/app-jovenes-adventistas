@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F6F3">
+  <title>Comunidad | Conecta JA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="../../compartido/tema.js"></script>
+  <link rel="stylesheet" href="../../compartido/app.css">
+  <link rel="stylesheet" href="detalle.css">
+</head>
+<body class="cargando">
+  <header class="cabecera">
+    <a class="boton-redondo" href="../" aria-label="Volver a Comunidad" data-icono="atras"></a>
+    <h1 id="titulo" class="cabecera-titulo">Comunidad</h1>
+    <div class="cabecera-acciones">
+      <a class="boton-redondo" href="../../notificaciones/" aria-label="Notificaciones" data-icono="campana">
+        <span class="insignia" data-insignia="notificaciones" hidden></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="contenido detalle-contenido">
+    <div id="cargando" class="cargador"></div>
+    <div id="error" hidden></div>
+
+    <section id="portada" class="detalle-portada" hidden>
+      <div class="detalle-cabeza">
+        <span id="portada-icono"></span>
+        <div class="detalle-nombre">
+          <h2 id="nombre"></h2>
+          <div id="etiquetas" class="detalle-etiquetas"></div>
+        </div>
+      </div>
+      <p id="descripcion" class="detalle-descripcion" hidden></p>
+      <div class="detalle-datos">
+        <button type="button" id="ver-miembros" class="detalle-dato">
+          <strong id="total-miembros">0</strong><span id="texto-miembros">miembros</span>
+        </button>
+        <span class="detalle-dato">
+          <strong id="total-publicaciones">0</strong><span id="texto-publicaciones">publicaciones</span>
+        </span>
+      </div>
+      <div id="acciones" class="detalle-acciones"></div>
+      <div id="gestion" class="detalle-gestion" hidden>
+        <button type="button" id="btn-solicitudes" class="detalle-gestion-boton">
+          <span data-icono="usuarioMas" data-tamano="18"></span>Solicitudes
+          <span id="num-solicitudes" class="insignia detalle-insignia" hidden></span>
+        </button>
+        <button type="button" id="btn-editar" class="detalle-gestion-boton">
+          <span data-icono="lapiz" data-tamano="18"></span>Editar
+        </button>
+        <button type="button" id="btn-eliminar" class="detalle-gestion-boton peligro">
+          <span data-icono="basura" data-tamano="18"></span>Eliminar
+        </button>
+      </div>
+    </section>
+
+    <section id="privada" class="vacio-estado detalle-privada" hidden>
+      <div class="vacio-icono" data-icono="candado" data-tamano="30"></div>
+      <h3>Esta comunidad es privada</h3>
+      <p>Solo los miembros pueden ver lo que se publica. Manda tu solicitud y la persona que la administra te puede aceptar.</p>
+    </section>
+
+    <form id="publicar" class="detalle-publicar" novalidate hidden>
+      <div class="publicar-fila">
+        <span id="publicar-avatar"></span>
+        <textarea id="publicar-texto" rows="2" maxlength="2000" placeholder="Comparte algo con la comunidad" aria-label="Escribe tu publicación"></textarea>
+      </div>
+      <div id="publicar-archivo" class="publicar-archivo" hidden></div>
+      <p id="publicar-error" class="fc-error" hidden></p>
+      <div class="publicar-pie">
+        <label class="publicar-adjuntar" for="publicar-input">
+          <span data-icono="clip" data-tamano="19"></span>
+          <span>Foto, video, audio o documento</span>
+        </label>
+        <input type="file" id="publicar-input" hidden>
+        <span id="publicar-contador" class="publicar-contador" hidden>0/2000</span>
+        <button type="submit" id="publicar-boton" class="boton boton-pequeno" disabled>Publicar</button>
+      </div>
+    </form>
+
+    <section id="muro" class="detalle-muro" hidden>
+      <h2 class="titulo-seccion">Publicaciones</h2>
+      <div id="lista" class="muro-lista"></div>
+      <button type="button" id="mas" class="boton boton-secundario boton-completo" hidden>Ver publicaciones anteriores</button>
+    </section>
+  </main>
+
+  <script type="module" src="detalle.js"></script>
+</body>
+</html>
