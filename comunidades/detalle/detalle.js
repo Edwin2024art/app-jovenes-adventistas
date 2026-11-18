@@ -26,7 +26,8 @@ import {
 const $ = (id) => document.getElementById(id);
 const parametros = new URLSearchParams(location.search);
 const comunidadId = parametros.get("id");
-const POR_PAGINA = 10;
+const POR_PAGINA = 15;
+const escritorio = matchMedia("(min-width: 1100px)");
 
 const perfil = await protegerPagina();
 
@@ -35,20 +36,26 @@ if (perfil) {
 
   let comunidad = null;
   let participa = false;
-  let cursor = null;
+  let masAntiguo = null;
   let archivo = null;
+
+  const mensajes = $("mensajes");
+  const lista = $("lista");
+  const info = $("info");
+  const canal = document.querySelector(".canal");
+  const hojaInfo = $("hoja-info");
 
   if (!comunidadId) {
     mostrarError("No encontramos esa comunidad.");
   } else {
-    cargarDetalle().then(() => {
+    cargarDetalle(true).then(() => {
       if (parametros.get("ver") === "solicitudes" && comunidad?.puedo_gestionar) abrirSolicitudes();
     });
   }
 
   function mostrarError(texto) {
     $("cargando").hidden = true;
-    $("portada").hidden = true;
+    $("subtitulo").textContent = "";
     const caja = $("error");
     caja.hidden = false;
     caja.innerHTML = "";
@@ -65,7 +72,7 @@ if (perfil) {
     caja.appendChild(div);
   }
 
-  async function cargarDetalle() {
+  async function cargarDetalle(recargarMuro = false) {
     try {
       comunidad = await detalleComunidad(comunidadId);
     } catch (e) {
@@ -77,30 +84,33 @@ if (perfil) {
       return;
     }
 
-    const yaParticipaba = participa;
+    const antes = participa;
     participa = comunidad.mi_estado === "admin" || comunidad.mi_estado === "miembro";
-    $("cargando").hidden = true;
-    pintarPortada();
+    pintarTodo();
 
-    $("privada").hidden = comunidad.puedo_ver;
-    $("muro").hidden = !comunidad.puedo_ver;
-    $("publicar").hidden = !participa;
-
-    if (comunidad.puedo_ver && (!$("lista").childElementCount || yaParticipaba !== participa)) {
-      cursor = null;
-      $("lista").innerHTML = "";
-      cargarMuro();
+    if (comunidad.puedo_ver && (recargarMuro || antes !== participa)) {
+      reiniciarMuro();
+      await cargarMuro();
+    } else if (!comunidad.puedo_ver) {
+      $("cargando").hidden = true;
+      lista.innerHTML = "";
+      $("anteriores").hidden = true;
+      $("bienvenida").hidden = true;
     }
   }
 
-  function pintarPortada() {
+  function pintarTodo() {
     document.title = `${comunidad.nombre} | Conecta JA`;
-    $("titulo").textContent = comunidad.nombre;
-    $("portada").hidden = false;
-    $("portada-icono").replaceChildren(iconoComunidad(comunidad, 30));
-    $("nombre").textContent = comunidad.nombre;
+    const miembros = Number(comunidad.total_miembros);
+    const publicaciones = Number(comunidad.total_publicaciones);
 
-    const etiquetas = $("etiquetas");
+    $("cabecera-icono").replaceChildren(iconoComunidad(comunidad, 20));
+    $("titulo").textContent = comunidad.nombre;
+    $("subtitulo").textContent = `${numeroCorto(miembros)} miembro${miembros === 1 ? "" : "s"} · ${comunidad.acceso === "privada" ? "Privada" : "Pública"}`;
+
+    $("info-icono").replaceChildren(iconoComunidad(comunidad, 34));
+    $("info-nombre").textContent = comunidad.nombre;
+    const etiquetas = $("info-etiquetas");
     etiquetas.innerHTML = "";
     const tema = document.createElement("span");
     tema.className = "etiqueta etiqueta-verde";
@@ -112,64 +122,84 @@ if (perfil) {
       e.textContent = "Administras";
       etiquetas.appendChild(e);
     }
-
-    $("descripcion").textContent = comunidad.descripcion ?? "";
-    $("descripcion").hidden = !comunidad.descripcion;
-
-    const miembros = Number(comunidad.total_miembros);
-    const publicaciones = Number(comunidad.total_publicaciones);
+    $("info-descripcion").textContent = comunidad.descripcion ?? "";
+    $("info-descripcion").hidden = !comunidad.descripcion;
     $("total-miembros").textContent = numeroCorto(miembros);
     $("texto-miembros").textContent = miembros === 1 ? "miembro" : "miembros";
     $("total-publicaciones").textContent = numeroCorto(publicaciones);
     $("texto-publicaciones").textContent = publicaciones === 1 ? "publicación" : "publicaciones";
 
-    pintarAcciones();
+    $("bienvenida-icono").replaceChildren(iconoComunidad(comunidad, 30));
+    $("bienvenida-nombre").textContent = `Bienvenido a ${comunidad.nombre}`;
+    $("bienvenida-texto").textContent = comunidad.descripcion || "Aquí empieza la conversación de esta comunidad.";
 
     $("gestion").hidden = !comunidad.puedo_gestionar;
     const pendientes = Number(comunidad.solicitudes_pendientes);
     $("num-solicitudes").hidden = !pendientes;
     $("num-solicitudes").textContent = pendientes;
     $("btn-solicitudes").hidden = comunidad.acceso !== "privada" && !pendientes;
+    $("aviso-solicitudes").hidden = !(comunidad.puedo_gestionar && pendientes);
+    $("aviso-solicitudes-texto").textContent =
+      `${pendientes} solicitud${pendientes === 1 ? "" : "es"} para unirse`;
+
+    $("privada").hidden = comunidad.puedo_ver;
+    $("redactor").hidden = !participa;
+    pintarUnirse();
+    pintarAccionInfo();
   }
 
-  function pintarAcciones() {
-    const caja = $("acciones");
+  function pintarUnirse() {
+    const barra = $("unirse-barra");
+    barra.hidden = participa;
+    if (participa) return;
+    const caja = $("unirse-accion");
     caja.innerHTML = "";
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "boton boton-completo";
+    b.className = "boton boton-pequeno";
 
-    if (participa) {
-      b.className = "boton boton-secundario boton-completo";
-      b.innerHTML = icono("salir", 18);
-      b.append("Salir de la comunidad");
-      b.addEventListener("click", async () => {
-        const ok = await dialogo({
-          titulo: "¿Salir de la comunidad?",
-          mensaje: comunidad.acceso === "privada"
-            ? "Para volver a entrar vas a tener que mandar otra solicitud."
-            : "Puedes volver a unirte cuando quieras.",
-          aceptar: "Salir",
-          peligro: true,
-        });
-        if (ok) ejecutar(b, () => salirComunidad(comunidad.id), "Saliste de la comunidad.");
-      });
-    } else if (comunidad.mi_estado === "pendiente") {
-      b.className = "boton boton-secundario boton-completo";
-      b.innerHTML = icono("reloj", 18);
-      b.append("Solicitud enviada · Cancelar");
+    if (comunidad.mi_estado === "pendiente") {
+      $("unirse-texto").textContent = "Tu solicitud está esperando respuesta.";
+      b.className += " boton-secundario";
+      b.textContent = "Cancelar";
       b.addEventListener("click", () => ejecutar(b, () => salirComunidad(comunidad.id), "Solicitud cancelada."));
     } else if (comunidad.acceso === "privada") {
-      b.innerHTML = icono("usuarioMas", 18);
-      b.append("Solicitar unirme");
+      $("unirse-texto").textContent = "Únete para ver y participar.";
+      b.textContent = "Solicitar unirme";
       b.addEventListener("click", () =>
         ejecutar(b, () => unirseComunidad(comunidad.id), "Solicitud enviada. Te avisamos cuando te acepten.")
       );
     } else {
-      b.innerHTML = icono("usuarioMas", 18);
-      b.append("Unirme a la comunidad");
+      $("unirse-texto").textContent = "Únete para publicar, reaccionar y comentar.";
+      b.textContent = "Unirme";
       b.addEventListener("click", () => ejecutar(b, () => unirseComunidad(comunidad.id), "¡Ya eres parte de la comunidad!"));
     }
+    caja.appendChild(b);
+  }
+
+  function pintarAccionInfo() {
+    const caja = $("info-accion");
+    caja.innerHTML = "";
+    if (!participa) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "boton boton-secundario boton-completo";
+    b.innerHTML = icono("salir", 18);
+    b.append("Salir de la comunidad");
+    b.addEventListener("click", async () => {
+      const ok = await dialogo({
+        titulo: "¿Salir de la comunidad?",
+        mensaje: comunidad.acceso === "privada"
+          ? "Para volver a entrar vas a tener que mandar otra solicitud."
+          : "Puedes volver a unirte cuando quieras.",
+        aceptar: "Salir",
+        peligro: true,
+      });
+      if (ok) {
+        cerrarInfo();
+        ejecutar(b, () => salirComunidad(comunidad.id), "Saliste de la comunidad.");
+      }
+    });
     caja.appendChild(b);
   }
 
@@ -185,6 +215,32 @@ if (perfil) {
     }
   }
 
+  function abrirInfo() {
+    if (escritorio.matches) return;
+    hojaInfo.appendChild(info);
+    hojaInfo.showModal();
+  }
+
+  function cerrarInfo() {
+    if (hojaInfo.open) hojaInfo.close();
+  }
+
+  hojaInfo.addEventListener("close", () => canal.appendChild(info));
+  hojaInfo.addEventListener("click", (e) => {
+    if (e.target === hojaInfo) cerrarInfo();
+  });
+  $("abrir-info").addEventListener("click", abrirInfo);
+  $("abrir-info-boton").addEventListener("click", abrirInfo);
+  $("cerrar-info").addEventListener("click", cerrarInfo);
+  escritorio.addEventListener("change", () => {
+    if (escritorio.matches) cerrarInfo();
+  });
+
+  $("aviso-solicitudes").addEventListener("click", (e) => {
+    e.preventDefault();
+    abrirSolicitudes();
+  });
+
   $("btn-editar").addEventListener("click", async () => {
     let temas = [];
     try {
@@ -193,6 +249,7 @@ if (perfil) {
       nota(mensajeError(e), "error");
       return;
     }
+    cerrarInfo();
     const ok = await formularioComunidad({
       temas,
       inicial: comunidad,
@@ -208,6 +265,7 @@ if (perfil) {
   });
 
   $("btn-eliminar").addEventListener("click", async () => {
+    cerrarInfo();
     const ok = await dialogo({
       titulo: `¿Eliminar ${comunidad.nombre}?`,
       mensaje: "Se borran sus publicaciones, comentarios y archivos, y todos los miembros salen. No se puede deshacer.",
@@ -223,8 +281,14 @@ if (perfil) {
     }
   });
 
-  $("btn-solicitudes").addEventListener("click", abrirSolicitudes);
-  $("ver-miembros").addEventListener("click", abrirMiembros);
+  $("btn-solicitudes").addEventListener("click", () => {
+    cerrarInfo();
+    abrirSolicitudes();
+  });
+  $("ver-miembros").addEventListener("click", () => {
+    cerrarInfo();
+    abrirMiembros();
+  });
 
   function filaPersona(p, ...extras) {
     const li = document.createElement("li");
@@ -232,14 +296,14 @@ if (perfil) {
     const a = document.createElement("a");
     a.className = "persona-enlace";
     a.href = `${RUTAS.perfil}?u=${encodeURIComponent(p.usuario_id)}`;
-    const info = document.createElement("span");
-    info.className = "persona-info";
+    const datos = document.createElement("span");
+    datos.className = "persona-info";
     const n = document.createElement("strong");
     n.textContent = p.nombre;
     const u = document.createElement("span");
     u.textContent = "@" + p.usuario;
-    info.append(n, u);
-    a.append(crearAvatar({ nombre: p.nombre, avatar_url: p.avatar_url }), info);
+    datos.append(n, u);
+    a.append(crearAvatar({ nombre: p.nombre, avatar_url: p.avatar_url }), datos);
     li.appendChild(a);
     if (extras.length) {
       const acciones = document.createElement("span");
@@ -267,27 +331,33 @@ if (perfil) {
     return b;
   }
 
+  function textoVacio(texto) {
+    const li = document.createElement("li");
+    li.className = "lista-vacia";
+    li.textContent = texto;
+    return li;
+  }
+
   async function abrirSolicitudes() {
-    const lista = document.createElement("ul");
-    lista.className = "lista-personas";
+    const ul = document.createElement("ul");
+    ul.className = "lista-personas";
 
     async function pintar() {
-      lista.innerHTML = '<li class="cargador"></li>';
+      ul.innerHTML = '<li class="cargador"></li>';
       let datos = [];
       try {
         datos = await listarSolicitudes(comunidad.id);
       } catch (e) {
-        lista.innerHTML = "";
-        lista.appendChild(textoVacio(mensajeError(e)));
+        ul.replaceChildren(textoVacio(mensajeError(e)));
         return;
       }
-      lista.innerHTML = "";
+      ul.innerHTML = "";
       if (!datos.length) {
-        lista.appendChild(textoVacio("No hay solicitudes pendientes."));
+        ul.appendChild(textoVacio("No hay solicitudes pendientes."));
         return;
       }
       datos.forEach((s) => {
-        lista.appendChild(
+        ul.appendChild(
           filaPersona(
             s,
             botonChico("Rechazar", "boton-secundario", async () => {
@@ -305,27 +375,26 @@ if (perfil) {
     }
 
     pintar();
-    await dialogo({ titulo: "Solicitudes para unirse", contenido: lista, aceptar: "Listo", cancelar: null });
+    await dialogo({ titulo: "Solicitudes para unirse", contenido: ul, aceptar: "Listo", cancelar: null });
     cargarDetalle();
   }
 
   async function abrirMiembros() {
-    const lista = document.createElement("ul");
-    lista.className = "lista-personas";
+    const ul = document.createElement("ul");
+    ul.className = "lista-personas";
 
     async function pintar() {
-      lista.innerHTML = '<li class="cargador"></li>';
+      ul.innerHTML = '<li class="cargador"></li>';
       let datos = [];
       try {
         datos = await listarMiembros(comunidad.id);
       } catch (e) {
-        lista.innerHTML = "";
-        lista.appendChild(textoVacio(mensajeError(e, "Únete para ver quiénes son los miembros.")));
+        ul.replaceChildren(textoVacio(mensajeError(e, "Únete para ver quiénes son los miembros.")));
         return;
       }
-      lista.innerHTML = "";
+      ul.innerHTML = "";
       if (!datos.length) {
-        lista.appendChild(textoVacio("Esta comunidad todavía no tiene miembros."));
+        ul.appendChild(textoVacio("Esta comunidad todavía no tiene miembros."));
         return;
       }
       datos.forEach((m) => {
@@ -356,63 +425,58 @@ if (perfil) {
             );
           }
         }
-        lista.appendChild(filaPersona(m, ...extras));
+        ul.appendChild(filaPersona(m, ...extras));
       });
     }
 
     pintar();
-    await dialogo({ titulo: "Miembros", contenido: lista, aceptar: "Cerrar", cancelar: null });
+    await dialogo({ titulo: "Miembros", contenido: ul, aceptar: "Cerrar", cancelar: null });
     cargarDetalle();
   }
 
-  function textoVacio(texto) {
-    const li = document.createElement("li");
-    li.className = "lista-vacia";
-    li.textContent = texto;
-    return li;
-  }
-
-  const campoTexto = $("publicar-texto");
-  const botonPublicar = $("publicar-boton");
-  const inputArchivo = $("publicar-input");
+  const texto = $("texto");
+  const enviar = $("enviar");
+  const inputArchivo = $("archivo");
   inputArchivo.accept = ACEPTA_ARCHIVOS;
-  $("publicar-avatar").appendChild(crearAvatar(perfil));
 
-  function actualizarPublicar() {
-    const largo = campoTexto.value.length;
-    $("publicar-contador").textContent = `${largo}/2000`;
-    $("publicar-contador").hidden = largo < 1500;
-    botonPublicar.disabled = !campoTexto.value.trim() && !archivo;
-    campoTexto.style.height = "auto";
-    campoTexto.style.height = Math.min(campoTexto.scrollHeight, 240) + "px";
+  function actualizarRedactor() {
+    enviar.disabled = !texto.value.trim() && !archivo;
+    texto.style.height = "auto";
+    texto.style.height = Math.min(texto.scrollHeight + 2, 140) + "px";
   }
 
-  campoTexto.addEventListener("input", actualizarPublicar);
+  texto.addEventListener("input", actualizarRedactor);
+  texto.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && matchMedia("(hover: hover)").matches) {
+      e.preventDefault();
+      if (!enviar.disabled) $("redactor").requestSubmit();
+    }
+  });
 
   inputArchivo.addEventListener("change", () => {
     const f = inputArchivo.files[0];
     inputArchivo.value = "";
     if (!f) return;
     const formato = formatoDe(f);
-    if (!formato) return errorPublicar("Ese tipo de archivo no se puede subir. Usa foto, video, audio, PDF o Word.");
-    if (f.size > formato.limite * 1024 * 1024) return errorPublicar(`Ese archivo pesa más de ${formato.limite} MB.`);
+    if (!formato) return errorRedactor("Ese tipo de archivo no se puede subir. Usa foto, video, audio, PDF o Word.");
+    if (f.size > formato.limite * 1024 * 1024) return errorRedactor(`Ese archivo pesa más de ${formato.limite} MB.`);
     archivo = { file: f, ...formato };
-    $("publicar-error").hidden = true;
-    pintarArchivo();
-    actualizarPublicar();
+    $("redactor-error").hidden = true;
+    pintarAdjunto();
+    actualizarRedactor();
+    texto.focus();
   });
 
-  function errorPublicar(texto) {
-    $("publicar-error").textContent = texto;
-    $("publicar-error").hidden = false;
+  function errorRedactor(t) {
+    $("redactor-error").textContent = t;
+    $("redactor-error").hidden = false;
   }
 
-  function pintarArchivo() {
-    const caja = $("publicar-archivo");
+  function pintarAdjunto() {
+    const caja = $("adjunto");
     caja.innerHTML = "";
     caja.hidden = !archivo;
     if (!archivo) return;
-
     if (archivo.tipo === "foto") {
       const img = document.createElement("img");
       img.src = URL.createObjectURL(archivo.file);
@@ -424,13 +488,13 @@ if (perfil) {
       ic.innerHTML = icono({ video: "videos", audio: "musica", documento: "documento" }[archivo.tipo], 20);
       caja.appendChild(ic);
     }
-    const info = document.createElement("span");
-    info.className = "archivo-info";
+    const datos = document.createElement("span");
+    datos.className = "archivo-info";
     const n = document.createElement("strong");
     n.textContent = archivo.file.name;
     const t = document.createElement("span");
     t.textContent = `${(archivo.file.size / 1024 / 1024).toFixed(1)} MB`;
-    info.append(n, t);
+    datos.append(n, t);
     const quitar = document.createElement("button");
     quitar.type = "button";
     quitar.className = "boton-redondo archivo-quitar";
@@ -438,20 +502,20 @@ if (perfil) {
     quitar.innerHTML = icono("cerrar", 16);
     quitar.addEventListener("click", () => {
       archivo = null;
-      pintarArchivo();
-      actualizarPublicar();
+      pintarAdjunto();
+      actualizarRedactor();
     });
-    caja.append(info, quitar);
+    caja.append(datos, quitar);
   }
 
-  $("publicar").addEventListener("submit", async (e) => {
+  $("redactor").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const texto = campoTexto.value.trim();
-    if (!texto && !archivo) return;
+    const contenido = texto.value.trim();
+    if (!contenido && !archivo) return;
 
-    botonPublicar.disabled = true;
-    botonPublicar.textContent = archivo ? "Subiendo..." : "Publicando...";
-    $("publicar-error").hidden = true;
+    enviar.disabled = true;
+    enviar.classList.add("enviando");
+    $("redactor-error").hidden = true;
 
     let ruta = null;
     try {
@@ -468,7 +532,7 @@ if (perfil) {
         comunidad_id: comunidad.id,
         autor_id: perfil.id,
         tipo: archivo ? archivo.tipo : "texto",
-        texto: texto || null,
+        texto: contenido || null,
         archivo_ruta: ruta,
         archivo_nombre: archivo ? archivo.file.name.slice(0, 120) : null,
       });
@@ -477,64 +541,105 @@ if (perfil) {
         throw error;
       }
 
-      campoTexto.value = "";
+      texto.value = "";
       archivo = null;
-      pintarArchivo();
-      nota("Publicado en la comunidad.");
-      cursor = null;
-      $("lista").innerHTML = "";
-      await cargarMuro();
+      pintarAdjunto();
       comunidad.total_publicaciones = Number(comunidad.total_publicaciones) + 1;
-      pintarPortada();
+      pintarTodo();
+      reiniciarMuro();
+      await cargarMuro();
     } catch (err) {
-      errorPublicar(mensajeError(err, "No se pudo publicar. Intenta de nuevo."));
+      errorRedactor(mensajeError(err, "No se pudo publicar. Intenta de nuevo."));
     } finally {
-      botonPublicar.textContent = "Publicar";
-      actualizarPublicar();
+      enviar.classList.remove("enviando");
+      actualizarRedactor();
     }
   });
 
-  $("mas").addEventListener("click", cargarMuro);
+  $("anteriores").addEventListener("click", () => cargarMuro(true));
 
-  async function cargarMuro() {
-    const lista = $("lista");
-    const mas = $("mas");
-    mas.hidden = true;
-    const cargador = document.createElement("div");
-    cargador.className = "cargador";
-    lista.appendChild(cargador);
+  let pegadoAbajo = true;
+  mensajes.addEventListener("scroll", () => {
+    pegadoAbajo = mensajes.scrollHeight - mensajes.scrollTop - mensajes.clientHeight < 80;
+  }, { passive: true });
+
+  function bajar() {
+    mensajes.scrollTop = mensajes.scrollHeight;
+    requestAnimationFrame(() => (mensajes.scrollTop = mensajes.scrollHeight));
+  }
+
+  function reiniciarMuro() {
+    masAntiguo = null;
+    lista.innerHTML = "";
+    $("anteriores").hidden = true;
+    $("bienvenida").hidden = true;
+  }
+
+  function claveDia(fecha) {
+    const d = new Date(fecha);
+    return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  }
+
+  function nombreDia(fecha) {
+    const d = new Date(fecha);
+    const hoy = new Date();
+    const ayer = new Date();
+    ayer.setDate(hoy.getDate() - 1);
+    if (claveDia(d) === claveDia(hoy)) return "Hoy";
+    if (claveDia(d) === claveDia(ayer)) return "Ayer";
+    const texto = d.toLocaleDateString("es-DO", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: d.getFullYear() === hoy.getFullYear() ? undefined : "numeric",
+    });
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  }
+
+  function separador(fecha) {
+    const s = document.createElement("div");
+    s.className = "canal-dia";
+    s.dataset.dia = claveDia(fecha);
+    const t = document.createElement("span");
+    t.textContent = nombreDia(fecha);
+    s.appendChild(t);
+    return s;
+  }
+
+  async function cargarMuro(anteriores = false) {
+    $("anteriores").hidden = true;
+    if (!anteriores) $("cargando").hidden = false;
 
     let datos = [];
     try {
       const { data, error } = await supabase.rpc("feed_comunidad", {
         p_comunidad: comunidad.id,
-        p_antes: cursor,
+        p_antes: masAntiguo,
         p_limite: POR_PAGINA,
       });
       if (error) throw error;
-      datos = data ?? [];
+      datos = (data ?? []).slice().reverse();
     } catch (e) {
-      cargador.remove();
-      const p = document.createElement("p");
-      p.className = "lista-vacia";
-      p.textContent = mensajeError(e, "No se pudieron cargar las publicaciones.");
-      lista.appendChild(p);
+      $("cargando").hidden = true;
+      if (!anteriores) {
+        const p = document.createElement("p");
+        p.className = "lista-vacia";
+        p.textContent = mensajeError(e, "No se pudieron cargar las publicaciones.");
+        lista.replaceChildren(p);
+      } else {
+        nota(mensajeError(e), "error");
+        $("anteriores").hidden = false;
+      }
       return;
     }
-    cargador.remove();
+    $("cargando").hidden = true;
 
-    if (!datos.length && !cursor) {
-      const div = document.createElement("div");
-      div.className = "vacio-estado muro-vacio";
-      div.innerHTML = `<div class="vacio-icono">${icono("chispa", 28)}</div>`;
-      const h = document.createElement("h3");
-      h.textContent = "Todavía no hay publicaciones";
-      const p = document.createElement("p");
-      p.textContent = participa ? "Sé el primero en compartir algo." : "Únete para ser el primero en publicar.";
-      div.append(h, p);
-      lista.appendChild(div);
-      return;
-    }
+    const hayMas = datos.length === POR_PAGINA;
+    $("anteriores").hidden = !hayMas;
+    $("bienvenida").hidden = hayMas;
+    if (!datos.length) return;
+
+    masAntiguo = datos[0].creado_en;
 
     const rutas = datos.filter((p) => p.archivo_ruta && p.tipo !== "documento").map((p) => p.archivo_ruta);
     const urls = new Map();
@@ -543,118 +648,143 @@ if (perfil) {
       (data ?? []).forEach((r) => r.signedUrl && urls.set(r.path, r.signedUrl));
     }
 
-    datos.forEach((p) => lista.appendChild(tarjetaPublicacion(p, urls.get(p.archivo_ruta))));
-    cursor = datos[datos.length - 1]?.creado_en ?? cursor;
-    mas.hidden = datos.length < POR_PAGINA;
-  }
+    const bloque = document.createDocumentFragment();
+    let dia = null;
+    datos.forEach((p) => {
+      const clave = claveDia(p.creado_en);
+      if (clave !== dia) {
+        dia = clave;
+        bloque.appendChild(separador(p.creado_en));
+      }
+      bloque.appendChild(burbuja(p, urls.get(p.archivo_ruta)));
+    });
 
-  function cabeceraAutor(p) {
-    const cab = document.createElement("div");
-    cab.className = "pub-cabeza";
-    const a = document.createElement("a");
-    a.className = "pub-autor";
-    a.href = `${RUTAS.perfil}?u=${encodeURIComponent(p.autor_id)}`;
-    const info = document.createElement("span");
-    info.className = "pub-autor-info";
-    const n = document.createElement("strong");
-    n.textContent = p.autor_nombre;
-    const u = document.createElement("span");
-    u.textContent = `@${p.autor_usuario} · ${tiempoRelativo(p.creado_en)}`;
-    info.append(n, u);
-    a.append(crearAvatar({ nombre: p.autor_nombre, avatar_url: p.autor_avatar }), info);
-    cab.appendChild(a);
-    return cab;
-  }
-
-  function tarjetaPublicacion(p, url) {
-    const art = document.createElement("article");
-    art.className = "pub";
-
-    const cab = cabeceraAutor(p);
-    if (p.puedo_borrar) {
-      const borrar = document.createElement("button");
-      borrar.type = "button";
-      borrar.className = "boton-redondo pub-borrar";
-      borrar.setAttribute("aria-label", "Eliminar publicación");
-      borrar.innerHTML = icono("basura", 17);
-      borrar.addEventListener("click", () => borrarPublicacion(p, art));
-      cab.appendChild(borrar);
+    if (anteriores) {
+      const altura = mensajes.scrollHeight;
+      const primero = lista.querySelector(".canal-dia");
+      if (primero && primero.dataset.dia === dia) primero.remove();
+      lista.prepend(bloque);
+      mensajes.scrollTop += mensajes.scrollHeight - altura;
+    } else {
+      const nuevos = [...bloque.querySelectorAll("img, video")];
+      lista.appendChild(bloque);
+      pegadoAbajo = true;
+      bajar();
+      nuevos.forEach((m) => m.addEventListener(m.tagName === "IMG" ? "load" : "loadedmetadata", () => pegadoAbajo && bajar(), { once: true }));
     }
-    art.appendChild(cab);
+  }
 
-    if (p.texto) {
-      const t = document.createElement("p");
-      t.className = "pub-texto";
-      t.textContent = p.texto;
-      art.appendChild(t);
+  function colorNombre(id) {
+    let n = 0;
+    for (const c of id) n = (n * 31 + c.charCodeAt(0)) % 997;
+    return `nombre-${n % 6}`;
+  }
+
+  function burbuja(p, url) {
+    const mio = p.autor_id === perfil.id;
+    const fila = document.createElement("article");
+    fila.className = "msg" + (mio ? " mio" : "");
+
+    if (!mio) {
+      const a = document.createElement("a");
+      a.className = "msg-avatar";
+      a.href = `${RUTAS.perfil}?u=${encodeURIComponent(p.autor_id)}`;
+      a.setAttribute("aria-label", `Perfil de ${p.autor_nombre}`);
+      a.appendChild(crearAvatar({ nombre: p.autor_nombre, avatar_url: p.autor_avatar }));
+      fila.appendChild(a);
+    }
+
+    const caja = document.createElement("div");
+    caja.className = "msg-burbuja" + (p.archivo_ruta && p.tipo !== "documento" && p.tipo !== "audio" ? " con-media" : "");
+
+    if (!mio) {
+      const n = document.createElement("strong");
+      n.className = `msg-nombre ${colorNombre(p.autor_id)}`;
+      n.textContent = p.autor_nombre;
+      caja.appendChild(n);
     }
 
     const media = contenidoArchivo(p, url);
-    if (media) art.appendChild(media);
+    if (media) caja.appendChild(media);
+
+    if (p.texto) {
+      const t = document.createElement("p");
+      t.className = "msg-texto";
+      t.textContent = p.texto;
+      caja.appendChild(t);
+    }
 
     const pie = document.createElement("div");
-    pie.className = "pub-pie";
+    pie.className = "msg-pie";
 
-    const gusta = document.createElement("button");
-    gusta.type = "button";
-    gusta.className = "pub-boton" + (p.me_gusta_mio ? " activo" : "");
     let total = Number(p.total_me_gusta);
-    let mio = p.me_gusta_mio;
-    const pintarGusta = () => {
-      gusta.classList.toggle("activo", mio);
-      gusta.setAttribute("aria-pressed", String(mio));
-      gusta.innerHTML = icono("corazon", 19);
-      gusta.append(total ? numeroCorto(total) : "Me gusta");
+    let gusta = p.me_gusta_mio;
+    const corazon = document.createElement("button");
+    corazon.type = "button";
+    const pintarCorazon = () => {
+      corazon.className = "msg-accion" + (gusta ? " activo" : "");
+      corazon.setAttribute("aria-pressed", String(gusta));
+      corazon.setAttribute("aria-label", gusta ? "Quitar me gusta" : "Me gusta");
+      corazon.innerHTML = icono("corazon", 17);
+      if (total) corazon.append(numeroCorto(total));
     };
-    pintarGusta();
-    gusta.addEventListener("click", async () => {
+    pintarCorazon();
+    corazon.addEventListener("click", async () => {
       if (!participa) return nota("Únete a la comunidad para reaccionar.");
-      mio = !mio;
-      total += mio ? 1 : -1;
-      pintarGusta();
+      gusta = !gusta;
+      total += gusta ? 1 : -1;
+      pintarCorazon();
       const tabla = supabase.from("comunidad_publicacion_reacciones");
-      const { error } = mio
+      const { error } = gusta
         ? await tabla.insert({ publicacion_id: p.id, usuario_id: perfil.id })
         : await tabla.delete().eq("publicacion_id", p.id).eq("usuario_id", perfil.id);
       if (error && error.code !== "23505") {
-        mio = !mio;
-        total += mio ? 1 : -1;
-        pintarGusta();
+        gusta = !gusta;
+        total += gusta ? 1 : -1;
+        pintarCorazon();
         nota(mensajeError(error), "error");
       }
     });
 
+    let totalComentarios = Number(p.total_comentarios);
     const comentar = document.createElement("button");
     comentar.type = "button";
-    comentar.className = "pub-boton";
-    let totalComentarios = Number(p.total_comentarios);
+    comentar.className = "msg-accion";
     const pintarComentar = () => {
-      comentar.innerHTML = icono("mensaje", 19);
-      comentar.append(totalComentarios ? `${numeroCorto(totalComentarios)} comentario${totalComentarios === 1 ? "" : "s"}` : "Comentar");
+      comentar.setAttribute("aria-label", `Comentarios (${totalComentarios})`);
+      comentar.innerHTML = icono("mensaje", 17);
+      if (totalComentarios) comentar.append(numeroCorto(totalComentarios));
     };
     pintarComentar();
+    comentar.addEventListener("click", () =>
+      abrirComentarios(p, (n) => {
+        totalComentarios = n;
+        pintarComentar();
+      })
+    );
 
-    pie.append(gusta, comentar);
-    art.appendChild(pie);
+    pie.append(corazon, comentar);
 
-    const zona = document.createElement("div");
-    zona.className = "comentarios";
-    zona.hidden = true;
-    art.appendChild(zona);
+    if (p.puedo_borrar) {
+      const borrar = document.createElement("button");
+      borrar.type = "button";
+      borrar.className = "msg-accion msg-borrar";
+      borrar.setAttribute("aria-label", "Eliminar publicación");
+      borrar.innerHTML = icono("basura", 16);
+      borrar.addEventListener("click", () => borrarPublicacion(p, fila));
+      pie.appendChild(borrar);
+    }
 
-    comentar.addEventListener("click", () => {
-      zona.hidden = !zona.hidden;
-      comentar.setAttribute("aria-expanded", String(!zona.hidden));
-      if (!zona.hidden && !zona.dataset.listo) {
-        zona.dataset.listo = "1";
-        montarComentarios(p, zona, (n) => {
-          totalComentarios = n;
-          pintarComentar();
-        });
-      }
-    });
+    const hora = document.createElement("time");
+    hora.className = "msg-hora";
+    hora.dateTime = p.creado_en;
+    hora.title = tiempoRelativo(p.creado_en);
+    hora.textContent = new Date(p.creado_en).toLocaleTimeString("es-DO", { hour: "numeric", minute: "2-digit" });
+    pie.appendChild(hora);
 
-    return art;
+    caja.appendChild(pie);
+    fila.appendChild(caja);
+    return fila;
   }
 
   function contenidoArchivo(p, url) {
@@ -663,20 +793,21 @@ if (perfil) {
     if (p.tipo === "documento") {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "pub-documento";
+      b.className = "msg-documento";
+      const ext = (p.archivo_nombre ?? p.archivo_ruta).split(".").pop().toUpperCase().slice(0, 4);
       const ic = document.createElement("span");
-      ic.className = "archivo-icono";
-      ic.innerHTML = icono("documento", 22);
-      const info = document.createElement("span");
-      info.className = "archivo-info";
+      ic.className = "msg-documento-tipo";
+      ic.textContent = ext;
+      const datos = document.createElement("span");
+      datos.className = "archivo-info";
       const n = document.createElement("strong");
       n.textContent = p.archivo_nombre || "Documento";
       const t = document.createElement("span");
-      t.textContent = "Toca para abrir o descargar";
-      info.append(n, t);
-      b.append(ic, info);
+      t.textContent = "Toca para abrir";
+      datos.append(n, t);
+      b.append(ic, datos);
       b.addEventListener("click", async () => {
-        const esPdf = (p.archivo_nombre ?? p.archivo_ruta).toLowerCase().endsWith(".pdf");
+        const esPdf = ext === "PDF";
         const { data, error } = await supabase.storage
           .from("comunidades")
           .createSignedUrl(p.archivo_ruta, 600, esPdf ? undefined : { download: p.archivo_nombre || true });
@@ -688,7 +819,7 @@ if (perfil) {
 
     if (!url) {
       const aviso = document.createElement("p");
-      aviso.className = "lista-vacia";
+      aviso.className = "msg-sin-archivo";
       aviso.textContent = "No se pudo cargar el archivo.";
       return aviso;
     }
@@ -696,8 +827,9 @@ if (perfil) {
     let el;
     if (p.tipo === "foto") {
       el = document.createElement("img");
-      el.alt = p.texto ? "" : "Foto publicada en la comunidad";
+      el.alt = p.texto ? "" : `Foto de ${p.autor_nombre}`;
       el.loading = "lazy";
+      el.addEventListener("click", () => window.open(url, "_blank", "noopener"));
     } else if (p.tipo === "video") {
       el = document.createElement("video");
       el.controls = true;
@@ -709,11 +841,11 @@ if (perfil) {
       el.preload = "metadata";
     }
     el.src = url;
-    el.className = `pub-media pub-${p.tipo}`;
+    el.className = `msg-media msg-${p.tipo}`;
     return el;
   }
 
-  async function borrarPublicacion(p, art) {
+  async function borrarPublicacion(p, fila) {
     const ok = await dialogo({
       titulo: "¿Eliminar publicación?",
       mensaje: "Se borra con sus comentarios. No se puede deshacer.",
@@ -724,98 +856,97 @@ if (perfil) {
     const { error } = await supabase.from("comunidad_publicaciones").delete().eq("id", p.id);
     if (error) return nota(mensajeError(error, "No se pudo eliminar."), "error");
     if (p.archivo_ruta) await supabase.storage.from("comunidades").remove([p.archivo_ruta]);
-    art.remove();
+    const antes = fila.previousElementSibling;
+    const despues = fila.nextElementSibling;
+    fila.remove();
+    if (antes?.classList.contains("canal-dia") && (!despues || despues.classList.contains("canal-dia"))) antes.remove();
     comunidad.total_publicaciones = Math.max(0, Number(comunidad.total_publicaciones) - 1);
-    pintarPortada();
+    pintarTodo();
     nota("Publicación eliminada.");
   }
 
+  const hoja = $("hoja-comentarios");
+  $("cerrar-comentarios").addEventListener("click", () => hoja.close());
+  hoja.addEventListener("click", (e) => {
+    if (e.target === hoja) hoja.close();
+  });
+
+  function abrirComentarios(p, alContar) {
+    const cuerpo = $("hoja-cuerpo");
+    cuerpo.innerHTML = "";
+    montarComentarios(p, cuerpo, alContar);
+    hoja.showModal();
+  }
+
   function montarComentarios(p, zona, alContar) {
-    const lista = document.createElement("div");
-    lista.className = "comentarios-lista";
-    zona.appendChild(lista);
+    const caja = document.createElement("div");
+    caja.className = "comentarios-lista";
+    zona.appendChild(caja);
 
     let destino = null;
-
-    const form = document.createElement("form");
-    form.className = "comentar";
-    form.noValidate = true;
-
     const respondiendo = document.createElement("div");
     respondiendo.className = "respondiendo";
     respondiendo.hidden = true;
+    let entrada = null;
 
     if (participa) {
+      const form = document.createElement("form");
+      form.className = "comentar";
+      form.noValidate = true;
       const fila = document.createElement("div");
       fila.className = "comentar-fila";
-      const input = document.createElement("textarea");
-      input.rows = 1;
-      input.maxLength = 1000;
-      input.placeholder = "Escribe un comentario";
-      input.setAttribute("aria-label", "Escribe un comentario");
-      const enviar = document.createElement("button");
-      enviar.type = "submit";
-      enviar.className = "boton-redondo comentar-enviar";
-      enviar.setAttribute("aria-label", "Enviar comentario");
-      enviar.innerHTML = icono("enviar", 18);
-      enviar.disabled = true;
-      input.addEventListener("input", () => {
-        enviar.disabled = !input.value.trim();
-        input.style.height = "auto";
-        input.style.height = Math.min(input.scrollHeight, 140) + "px";
+      entrada = document.createElement("textarea");
+      entrada.rows = 1;
+      entrada.maxLength = 1000;
+      entrada.placeholder = "Escribe un comentario";
+      entrada.setAttribute("aria-label", "Escribe un comentario");
+      const boton = document.createElement("button");
+      boton.type = "submit";
+      boton.className = "canal-enviar comentar-enviar";
+      boton.setAttribute("aria-label", "Enviar comentario");
+      boton.innerHTML = icono("enviar", 18);
+      boton.disabled = true;
+      entrada.addEventListener("input", () => {
+        boton.disabled = !entrada.value.trim();
+        entrada.style.height = "auto";
+        entrada.style.height = Math.min(entrada.scrollHeight + 2, 120) + "px";
       });
-      input.addEventListener("keydown", (e) => {
+      entrada.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && !e.shiftKey && matchMedia("(hover: hover)").matches) {
           e.preventDefault();
-          form.requestSubmit();
+          if (!boton.disabled) form.requestSubmit();
         }
       });
-      fila.append(crearAvatar(perfil), input, enviar);
+      fila.append(entrada, boton);
       form.append(respondiendo, fila);
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const texto = input.value.trim();
-        if (!texto) return;
-        enviar.disabled = true;
+        const contenido = entrada.value.trim();
+        if (!contenido) return;
+        boton.disabled = true;
         const { error } = destino
           ? await supabase.from("comunidad_comentario_respuestas").insert({
               comentario_id: destino.comentario,
               respuesta_padre_id: destino.padre,
               autor_id: perfil.id,
-              texto,
+              texto: contenido,
             })
           : await supabase.from("comunidad_publicacion_comentarios").insert({
               publicacion_id: p.id,
               autor_id: perfil.id,
-              texto,
+              texto: contenido,
             });
         if (error) {
-          enviar.disabled = false;
+          boton.disabled = false;
           return nota(mensajeError(error, "No se pudo comentar."), "error");
         }
-        input.value = "";
-        input.style.height = "auto";
+        entrada.value = "";
+        entrada.style.height = "auto";
         quitarDestino();
-        cargar();
+        cargar(true);
       });
-
       zona.appendChild(form);
-
-      zona.responder = (d) => {
-        destino = d;
-        respondiendo.hidden = false;
-        respondiendo.innerHTML = "";
-        const t = document.createElement("span");
-        t.textContent = `Respondiendo a @${d.usuario}`;
-        const x = document.createElement("button");
-        x.type = "button";
-        x.setAttribute("aria-label", "Cancelar respuesta");
-        x.innerHTML = icono("cerrar", 14);
-        x.addEventListener("click", quitarDestino);
-        respondiendo.append(t, x);
-        input.focus();
-      };
     } else {
       const aviso = document.createElement("p");
       aviso.className = "comentar-aviso";
@@ -823,17 +954,32 @@ if (perfil) {
       zona.appendChild(aviso);
     }
 
+    function responderA(d) {
+      destino = d;
+      respondiendo.hidden = false;
+      respondiendo.innerHTML = "";
+      const t = document.createElement("span");
+      t.textContent = `Respondiendo a @${d.usuario}`;
+      const x = document.createElement("button");
+      x.type = "button";
+      x.setAttribute("aria-label", "Cancelar respuesta");
+      x.innerHTML = icono("cerrar", 14);
+      x.addEventListener("click", quitarDestino);
+      respondiendo.append(t, x);
+      entrada?.focus();
+    }
+
     function quitarDestino() {
       destino = null;
       respondiendo.hidden = true;
     }
 
-    async function cargar() {
-      lista.innerHTML = '<div class="cargador"></div>';
+    async function cargar(alFinal = false) {
+      caja.innerHTML = '<div class="cargador"></div>';
       const { data, error } = await supabase.rpc("comentarios_comunidad", { p_publicacion: p.id });
-      lista.innerHTML = "";
+      caja.innerHTML = "";
       if (error) {
-        lista.appendChild(Object.assign(document.createElement("p"), {
+        caja.appendChild(Object.assign(document.createElement("p"), {
           className: "lista-vacia",
           textContent: mensajeError(error, "No se pudieron cargar los comentarios."),
         }));
@@ -842,9 +988,9 @@ if (perfil) {
       const filas = data ?? [];
       alContar(filas.length);
       if (!filas.length) {
-        lista.appendChild(Object.assign(document.createElement("p"), {
+        caja.appendChild(Object.assign(document.createElement("p"), {
           className: "lista-vacia",
-          textContent: "Nadie ha comentado todavía.",
+          textContent: participa ? "Nadie ha comentado todavía. ¡Sé el primero!" : "Nadie ha comentado todavía.",
         }));
         return;
       }
@@ -852,15 +998,16 @@ if (perfil) {
       filas
         .filter((f) => f.clase === "comentario")
         .forEach((c) => {
-          lista.appendChild(itemComentario(c, false));
+          caja.appendChild(itemComentario(c, false));
           const hijas = respuestas.filter((r) => r.comentario_id === c.id);
           if (hijas.length) {
             const sub = document.createElement("div");
             sub.className = "respuestas";
             hijas.forEach((r) => sub.appendChild(itemComentario(r, true)));
-            lista.appendChild(sub);
+            caja.appendChild(sub);
           }
         });
+      if (alFinal) caja.scrollTop = caja.scrollHeight;
     }
 
     function itemComentario(c, esRespuesta) {
@@ -869,13 +1016,13 @@ if (perfil) {
 
       const avatar = document.createElement("a");
       avatar.href = `${RUTAS.perfil}?u=${encodeURIComponent(c.autor_id)}`;
-      avatar.setAttribute("aria-label", c.autor_nombre);
+      avatar.setAttribute("aria-label", `Perfil de ${c.autor_nombre}`);
       avatar.appendChild(crearAvatar({ nombre: c.autor_nombre, avatar_url: c.autor_avatar }));
 
       const cuerpo = document.createElement("div");
       cuerpo.className = "comentario-cuerpo";
-      const burbuja = document.createElement("div");
-      burbuja.className = "comentario-burbuja";
+      const globo = document.createElement("div");
+      globo.className = "comentario-burbuja";
       const n = document.createElement("strong");
       n.textContent = c.autor_nombre;
       const t = document.createElement("p");
@@ -886,7 +1033,7 @@ if (perfil) {
         t.appendChild(m);
       }
       t.append(c.texto);
-      burbuja.append(n, t);
+      globo.append(n, t);
 
       const acciones = document.createElement("div");
       acciones.className = "comentario-acciones";
@@ -902,7 +1049,8 @@ if (perfil) {
         const pintar = () => {
           g.className = "comentario-gusta" + (mio ? " activo" : "");
           g.setAttribute("aria-pressed", String(mio));
-          g.textContent = total ? `Me gusta · ${total}` : "Me gusta";
+          g.innerHTML = icono("corazon", 14);
+          g.append(total ? String(total) : "Me gusta");
         };
         pintar();
         g.addEventListener("click", async () => {
@@ -928,11 +1076,7 @@ if (perfil) {
         r.type = "button";
         r.textContent = "Responder";
         r.addEventListener("click", () =>
-          zona.responder({
-            comentario: c.comentario_id,
-            padre: esRespuesta ? c.id : null,
-            usuario: c.autor_usuario,
-          })
+          responderA({ comentario: c.comentario_id, padre: esRespuesta ? c.id : null, usuario: c.autor_usuario })
         );
         acciones.appendChild(r);
       }
@@ -960,7 +1104,7 @@ if (perfil) {
         acciones.appendChild(b);
       }
 
-      cuerpo.append(burbuja, acciones);
+      cuerpo.append(globo, acciones);
       item.append(avatar, cuerpo);
       return item;
     }

@@ -12,83 +12,106 @@
   <link rel="stylesheet" href="../../compartido/app.css">
   <link rel="stylesheet" href="detalle.css">
 </head>
-<body class="cargando">
-  <header class="cabecera">
-    <a class="boton-redondo" href="../" aria-label="Volver a Comunidad" data-icono="atras"></a>
-    <h1 id="titulo" class="cabecera-titulo">Comunidad</h1>
-    <div class="cabecera-acciones">
-      <a class="boton-redondo" href="../../notificaciones/" aria-label="Notificaciones" data-icono="campana">
-        <span class="insignia" data-insignia="notificaciones" hidden></span>
+<body class="cargando canal-pagina">
+  <div class="canal">
+    <section class="canal-principal">
+      <header class="canal-cabecera">
+        <a class="canal-atras" href="../" aria-label="Volver a Comunidad" data-icono="atras" data-tamano="22"></a>
+        <button type="button" id="abrir-info" class="canal-titulo" aria-label="Ver información de la comunidad">
+          <span id="cabecera-icono"></span>
+          <span class="canal-titulo-texto">
+            <strong id="titulo">Comunidad</strong>
+            <span id="subtitulo">Cargando...</span>
+          </span>
+        </button>
+        <button type="button" id="abrir-info-boton" class="boton-redondo canal-info" aria-label="Información de la comunidad" data-icono="info"></button>
+      </header>
+
+      <a id="aviso-solicitudes" class="canal-aviso" href="#" hidden>
+        <span data-icono="usuarioMas" data-tamano="18"></span>
+        <span id="aviso-solicitudes-texto"></span>
+        <strong>Ver</strong>
       </a>
-    </div>
-  </header>
 
-  <main class="contenido detalle-contenido">
-    <div id="cargando" class="cargador"></div>
-    <div id="error" hidden></div>
-
-    <section id="portada" class="detalle-portada" hidden>
-      <div class="detalle-cabeza">
-        <span id="portada-icono"></span>
-        <div class="detalle-nombre">
-          <h2 id="nombre"></h2>
-          <div id="etiquetas" class="detalle-etiquetas"></div>
+      <div id="mensajes" class="canal-mensajes" aria-live="polite">
+        <div id="cargando" class="cargador"></div>
+        <button type="button" id="anteriores" class="canal-anteriores" hidden>Ver publicaciones anteriores</button>
+        <div id="bienvenida" class="canal-bienvenida" hidden>
+          <span id="bienvenida-icono"></span>
+          <strong id="bienvenida-nombre"></strong>
+          <p id="bienvenida-texto"></p>
         </div>
+        <div id="lista" class="canal-lista"></div>
+        <div id="privada" class="vacio-estado canal-privada" hidden>
+          <div class="vacio-icono" data-icono="candado" data-tamano="30"></div>
+          <h3>Esta comunidad es privada</h3>
+          <p>Solo los miembros pueden ver lo que se publica. Manda tu solicitud y la persona que la administra te puede aceptar.</p>
+        </div>
+        <div id="error" hidden></div>
       </div>
-      <p id="descripcion" class="detalle-descripcion" hidden></p>
-      <div class="detalle-datos">
-        <button type="button" id="ver-miembros" class="detalle-dato">
+
+      <div id="unirse-barra" class="canal-unirse" hidden>
+        <span id="unirse-texto"></span>
+        <div id="unirse-accion"></div>
+      </div>
+
+      <form id="redactor" class="canal-redactor" novalidate hidden>
+        <div id="adjunto" class="canal-adjunto" hidden></div>
+        <p id="redactor-error" class="fc-error" hidden></p>
+        <div class="canal-redactor-fila">
+          <label class="canal-adjuntar" for="archivo" aria-label="Adjuntar foto, video, audio o documento" data-icono="crear" data-tamano="22"></label>
+          <input type="file" id="archivo" hidden>
+          <textarea id="texto" rows="1" maxlength="2000" placeholder="Escribe en la comunidad" aria-label="Escribe en la comunidad"></textarea>
+          <button type="submit" id="enviar" class="canal-enviar" aria-label="Publicar" data-icono="enviar" data-tamano="20" disabled></button>
+        </div>
+      </form>
+    </section>
+
+    <aside id="info" class="canal-info-panel" aria-label="Información de la comunidad">
+      <div class="info-cabeza">
+        <span id="info-icono"></span>
+        <h2 id="info-nombre"></h2>
+        <div id="info-etiquetas" class="info-etiquetas"></div>
+      </div>
+      <p id="info-descripcion" class="info-descripcion" hidden></p>
+      <div class="info-datos">
+        <button type="button" id="ver-miembros" class="info-dato">
           <strong id="total-miembros">0</strong><span id="texto-miembros">miembros</span>
         </button>
-        <span class="detalle-dato">
+        <span class="info-dato">
           <strong id="total-publicaciones">0</strong><span id="texto-publicaciones">publicaciones</span>
         </span>
       </div>
-      <div id="acciones" class="detalle-acciones"></div>
-      <div id="gestion" class="detalle-gestion" hidden>
-        <button type="button" id="btn-solicitudes" class="detalle-gestion-boton">
-          <span data-icono="usuarioMas" data-tamano="18"></span>Solicitudes
-          <span id="num-solicitudes" class="insignia detalle-insignia" hidden></span>
+      <div id="info-accion"></div>
+      <div id="gestion" class="info-gestion" hidden>
+        <span class="info-gestion-titulo">Administrar</span>
+        <button type="button" id="btn-solicitudes" class="info-fila">
+          <span data-icono="usuarioMas" data-tamano="19"></span>
+          <span class="info-fila-texto">Solicitudes</span>
+          <span id="num-solicitudes" class="insignia info-insignia" hidden></span>
         </button>
-        <button type="button" id="btn-editar" class="detalle-gestion-boton">
-          <span data-icono="lapiz" data-tamano="18"></span>Editar
+        <button type="button" id="btn-editar" class="info-fila">
+          <span data-icono="lapiz" data-tamano="19"></span>
+          <span class="info-fila-texto">Editar comunidad</span>
         </button>
-        <button type="button" id="btn-eliminar" class="detalle-gestion-boton peligro">
-          <span data-icono="basura" data-tamano="18"></span>Eliminar
+        <button type="button" id="btn-eliminar" class="info-fila peligro">
+          <span data-icono="basura" data-tamano="19"></span>
+          <span class="info-fila-texto">Eliminar comunidad</span>
         </button>
       </div>
-    </section>
+      <button type="button" id="cerrar-info" class="boton boton-secundario boton-completo info-cerrar">Cerrar</button>
+    </aside>
+  </div>
 
-    <section id="privada" class="vacio-estado detalle-privada" hidden>
-      <div class="vacio-icono" data-icono="candado" data-tamano="30"></div>
-      <h3>Esta comunidad es privada</h3>
-      <p>Solo los miembros pueden ver lo que se publica. Manda tu solicitud y la persona que la administra te puede aceptar.</p>
-    </section>
+  <dialog id="hoja-info" class="hoja hoja-info" aria-label="Información de la comunidad"></dialog>
 
-    <form id="publicar" class="detalle-publicar" novalidate hidden>
-      <div class="publicar-fila">
-        <span id="publicar-avatar"></span>
-        <textarea id="publicar-texto" rows="2" maxlength="2000" placeholder="Comparte algo con la comunidad" aria-label="Escribe tu publicación"></textarea>
-      </div>
-      <div id="publicar-archivo" class="publicar-archivo" hidden></div>
-      <p id="publicar-error" class="fc-error" hidden></p>
-      <div class="publicar-pie">
-        <label class="publicar-adjuntar" for="publicar-input">
-          <span data-icono="clip" data-tamano="19"></span>
-          <span>Foto, video, audio o documento</span>
-        </label>
-        <input type="file" id="publicar-input" hidden>
-        <span id="publicar-contador" class="publicar-contador" hidden>0/2000</span>
-        <button type="submit" id="publicar-boton" class="boton boton-pequeno" disabled>Publicar</button>
-      </div>
-    </form>
-
-    <section id="muro" class="detalle-muro" hidden>
-      <h2 class="titulo-seccion">Publicaciones</h2>
-      <div id="lista" class="muro-lista"></div>
-      <button type="button" id="mas" class="boton boton-secundario boton-completo" hidden>Ver publicaciones anteriores</button>
-    </section>
-  </main>
+  <dialog id="hoja-comentarios" class="hoja" aria-labelledby="hoja-titulo">
+    <div class="hoja-cabeza">
+      <h2 id="hoja-titulo">Comentarios</h2>
+      <button type="button" id="cerrar-comentarios" class="boton-redondo" aria-label="Cerrar comentarios" data-icono="cerrar"></button>
+    </div>
+    <div id="hoja-cuerpo" class="hoja-cuerpo"></div>
+  </dialog>
 
   <script type="module" src="detalle.js"></script>
 </body>
